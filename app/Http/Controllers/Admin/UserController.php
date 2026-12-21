@@ -36,11 +36,13 @@ class UserController extends Controller
             'username' => 'required|string|max:255|unique:users',
             'email' => 'required|email|unique:users',
             'password' => 'required|string|min:8',
+            // Form hanya mengirim role='admin'; proteksi lapis kedua di model/controller.
             'role' => 'required|in:admin,super_admin',
         ]);
 
-        if ($validated['role'] === 'super_admin' && User::superAdminExists()) {
-            return back()->withInput()->with('error', 'Super Admin sudah ada. Hanya satu akun Super Admin yang diizinkan.');
+        // Super Admin berdiri sendiri — tidak dapat dibuat lewat form Tambah Pengguna.
+        if ($validated['role'] === 'super_admin') {
+            return back()->withInput()->with('error', 'Role Super Admin berdiri sendiri dan tidak dapat ditambahkan lewat form ini.');
         }
 
         $validated['password'] = bcrypt($validated['password']);
@@ -73,13 +75,13 @@ class UserController extends Controller
             'role' => 'nullable|in:admin,super_admin',
         ]);
 
-        // Super Admin tidak boleh didemosi (jaga kebijakan "hanya 1 akun
-        // Super Admin"). Jika target adalah SA, paksa role tetap super_admin
-        // sehingga SA tidak bisa menurunkan diri sendiri menjadi admin.
+        // Super Admin tidak boleh didemosi/promosikan lewat form Edit:
+        //  - Jika target adalah SA → role dipaksa tetap 'super_admin' (SA tidak bisa diturunkan ke admin).
+        //  - Jika target bukan SA dan form mencoba membuat SA → ditolak karena SA berdiri sendiri.
         if ($user->isSuperAdmin()) {
             $validated['role'] = 'super_admin';
         } elseif (($validated['role'] ?? '') === 'super_admin' && User::superAdminExists()) {
-            return back()->withInput()->with('error', 'Super Admin sudah ada. Hanya satu akun Super Admin yang diizinkan.');
+            return back()->withInput()->with('error', 'Role Super Admin berdiri sendiri dan hanya ada 1 akun; tidak dapat dibuat lewat form ini.');
         }
 
         if ($request->filled('password')) {
