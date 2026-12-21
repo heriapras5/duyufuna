@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use App\Models\Setting;
 use Illuminate\Database\Seeder;
 
@@ -10,17 +9,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => 'superadmin@duyufuna.com'],
-            [
-                'name' => 'Super Admin',
-                'username' => 'superadmin',
-                'password' => bcrypt('admin123'),
-                'is_admin' => true,
-                'role' => 'super_admin',
-            ]
-        );
-
         Setting::updateOrCreate(
             ['id' => 1],
             [

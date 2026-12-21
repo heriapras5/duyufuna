@@ -73,12 +73,11 @@ class UserController extends Controller
             'role' => 'nullable|in:admin,super_admin',
         ]);
 
-        if ($user->isSuperAdmin() && !auth()->user()->isSuperAdmin()) {
-            return back()->with('error', 'Anda tidak memiliki izin untuk mengubah Super Admin.');
-        }
-
+        // Super Admin tidak boleh didemosi (jaga kebijakan "hanya 1 akun
+        // Super Admin"). Jika target adalah SA, paksa role tetap super_admin
+        // sehingga SA tidak bisa menurunkan diri sendiri menjadi admin.
         if ($user->isSuperAdmin()) {
-            unset($validated['role']);
+            $validated['role'] = 'super_admin';
         } elseif (($validated['role'] ?? '') === 'super_admin' && User::superAdminExists()) {
             return back()->withInput()->with('error', 'Super Admin sudah ada. Hanya satu akun Super Admin yang diizinkan.');
         }
