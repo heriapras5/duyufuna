@@ -9,7 +9,7 @@
      x-transition:leave="transition ease-in duration-150"
      x-transition:leave-start="opacity-100"
      x-transition:leave-end="opacity-0"
-     x-on:duyufuna-status-confirm.window="open = true; url = $event.detail.url; status = $event.detail.status; statusLabel = $event.detail.label"
+     x-on:zafargroup-status-confirm.window="open = true; url = $event.detail.url; status = $event.detail.status; statusLabel = $event.detail.label"
      class="fixed inset-0 z-50 flex items-center justify-center p-4"
      x-data="{ open: false, url: '', status: '', statusLabel: '', submit() { confirmStatusChange(this.url, this.status) } }">
     <div class="fixed inset-0 bg-black/40 backdrop-blur-sm" @click="open = false"></div>

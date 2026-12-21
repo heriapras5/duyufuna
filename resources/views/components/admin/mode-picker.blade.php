@@ -37,7 +37,7 @@
 <div>
     <label class="block text-sm font-semibold text-gray-700 mb-1">{{ $label }}</label>
     @if($help)
-    <p class="text-xs text-gray-400 mb-3">{{ $help }}</p>
+    <p class="text-xs text-gray-500 mb-3">{{ $help }}</p>
     @endif
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -82,12 +82,12 @@
                               :class="{{ $model }} === '{{ $value }}' ? 'border-emerald-500 bg-emerald-500' : 'border-gray-300 bg-white'"></span>
                     </div>
                     <p class="text-xs text-gray-500 mt-1 leading-relaxed">{{ $mode['desc'] }}</p>
-                    <p class="text-[11px] font-medium text-emerald-600 mt-1.5">{{ $mode['example'] }}</p>
+                    <p class="text-[11px] font-medium text-gold-text mt-1.5">{{ $mode['example'] }}</p>
                 </div>
             </div>
         </label>
         @endforeach
     </div>
 
-    <p class="text-[11px] text-gray-400 mt-2">Bisa diubah kapan saja — data layanan yang sudah ada tidak akan hilang.</p>
+    <p class="text-[11px] text-gray-500 mt-2">Bisa diubah kapan saja, data layanan yang sudah ada tidak akan hilang.</p>
 </div>

@@ -1,25 +1,12 @@
 @extends('layouts.admin')
 @section('title', 'Pengaturan SEO')
 @section('page_title', 'Pengaturan SEO')
+@section('main_class', 'overflow-hidden')
 @section('content')
-<div class="flex items-center gap-4 mb-6">
-    <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary btn-sm">
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
-        Kembali
-    </a>
-</div>
-<div class="max-w-3xl mx-auto">
-    <div class="mb-6 rounded-xl border border-blue-100 bg-blue-50/60 p-4 text-sm text-gray-600 leading-relaxed">
-        <p><strong class="text-gray-800">Cukup isi sekali di sini</strong> — dipakai di seluruh halaman website. Halaman yang sudah mengisi sendiri (misalnya Artikel) tetap memakai meta miliknya.</p>
-    </div>
-
-    <form method="POST" action="{{ route('admin.seo.update', $setting->id) }}" enctype="multipart/form-data"
-          x-data="{ tab: 'google' }">
-        @csrf @method('PUT')
-
-        {{-- Navigasi Tab --}}
-        <div class="sticky top-0 z-20 py-2 mb-6 bg-white/95 backdrop-blur border-b border-gray-200">
-            <div class="flex items-center gap-1 overflow-x-auto scrollbar-none">
+<div class="flex h-full min-h-0 flex-col" x-data="{ tab: 'google' }">
+    {{-- Navigasi Tab: baris tetap, penuh lebar layout --}}
+    <div class="shrink-0 z-20 py-2 mb-4 bg-white/95 backdrop-blur border-b border-gray-200 shadow-sm">
+        <div class="max-w-3xl mx-auto flex items-center gap-1 overflow-x-auto scrollbar-none">
                 @foreach([
                     'google' => 'Pencarian Google',
                     'medsos' => 'Bagikan di Medsos',
@@ -32,23 +19,26 @@
                 </button>
                 @endforeach
             </div>
-        </div>
+    </div>
 
-        <div class="space-y-6">
-            <div x-show="tab === 'google'">
+    {{-- Area scroll penuh lebar layout, scrollbar berada di tepi kanan --}}
+    <div class="flex-1 min-h-0 overflow-y-auto">
+    <form id="seo-form" method="POST" action="{{ route('admin.seo.update', $setting->id) }}" enctype="multipart/form-data" class="max-w-3xl mx-auto space-y-6 pb-2">
+        @csrf @method('PUT')
+        <div x-show="tab === 'google'">
                 <x-admin.form-card title="Pencarian Google" description="Judul & deskripsi yang tampil di hasil pencarian Google." tone="blue">
                     <div x-data="{ title: @js(old('seo_title', $setting->seo_title ?? '')), desc: @js(old('seo_description', $setting->seo_description ?? '')) }" class="space-y-5">
                         <div>
                             <x-admin.input name="seo_title" label="Judul (SEO Title)" x-model="title"
                                 :value="old('seo_title', $setting->seo_title)"
-                                help="Judul halaman di hasil pencarian. Direkomendasikan 50–60 karakter." />
+                                help="Judul halaman di hasil pencarian. Direkomendasikan 50 sampai 60 karakter." />
                             <div class="mt-2 flex items-center gap-2.5">
                                 <div class="flex-1 h-1.5 rounded-full bg-gray-100 overflow-hidden">
                                     <div class="h-full rounded-full transition-all duration-300"
                                          :class="title.length > 60 ? 'bg-red-500' : 'bg-emerald-500'"
                                          :style="'width: ' + Math.min((title.length / 60) * 100, 100) + '%'"></div>
                                 </div>
-                                <span class="text-xs tabular-nums shrink-0" :class="title.length > 60 ? 'text-red-500 font-semibold' : 'text-gray-400'">
+                                <span class="text-xs tabular-nums shrink-0" :class="title.length > 60 ? 'text-red-500 font-semibold' : 'text-gray-500'">
                                     <span x-text="title.length"></span> / 60
                                 </span>
                             </div>
@@ -57,24 +47,24 @@
                         <div>
                             <x-admin.textarea name="seo_description" label="Deskripsi (Meta Description)" rows="2" x-model="desc"
                                 :value="old('seo_description', $setting->seo_description)"
-                                help="Ringkasan singkat isi website. Direkomendasikan 150–160 karakter." />
+                                help="Ringkasan singkat isi website. Direkomendasikan 150 sampai 160 karakter." />
                             <div class="mt-2 flex items-center gap-2.5">
                                 <div class="flex-1 h-1.5 rounded-full bg-gray-100 overflow-hidden">
                                     <div class="h-full rounded-full transition-all duration-300"
                                          :class="desc.length > 160 ? 'bg-red-500' : 'bg-emerald-500'"
                                          :style="'width: ' + Math.min((desc.length / 160) * 100, 100) + '%'"></div>
                                 </div>
-                                <span class="text-xs tabular-nums shrink-0" :class="desc.length > 160 ? 'text-red-500 font-semibold' : 'text-gray-400'">
+                                <span class="text-xs tabular-nums shrink-0" :class="desc.length > 160 ? 'text-red-500 font-semibold' : 'text-gray-500'">
                                     <span x-text="desc.length"></span> / 160
                                 </span>
                             </div>
                         </div>
 
                         <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
-                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-2">Preview Hasil Google</p>
+                            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wide mb-2">Preview Hasil Google</p>
                             <div class="bg-white rounded-lg border border-gray-200 p-4">
                                 <p class="text-xs text-gray-500 truncate" x-text="'{{ str_replace("'", "\'", url('/')) }}'"></p>
-                                <p class="text-[15px] leading-snug text-blue-700 hover:underline font-medium cursor-pointer" x-text="(title || @js($setting->website_name ?? 'DUYUFUNA')).slice(0, 60)"></p>
+                                <p class="text-[15px] leading-snug text-blue-700 hover:underline font-medium cursor-pointer" x-text="(title || @js($setting->website_name ?? 'Zafar Group')).slice(0, 60)"></p>
                                 <p class="text-xs text-gray-500 leading-snug mt-1" x-text="(desc || 'Deskripsi hasil pencarian website.').slice(0, 160)"></p>
                             </div>
                         </div>
@@ -111,7 +101,7 @@
                                          :class="ogTitle.length > 60 ? 'bg-red-500' : 'bg-emerald-500'"
                                          :style="'width: ' + Math.min((ogTitle.length / 60) * 100, 100) + '%'"></div>
                                 </div>
-                                <span class="text-xs tabular-nums shrink-0" :class="ogTitle.length > 60 ? 'text-red-500 font-semibold' : 'text-gray-400'">
+                                <span class="text-xs tabular-nums shrink-0" :class="ogTitle.length > 60 ? 'text-red-500 font-semibold' : 'text-gray-500'">
                                     <span x-text="ogTitle.length"></span> / 60
                                 </span>
                             </div>
@@ -126,14 +116,14 @@
                                          :class="ogDesc.length > 160 ? 'bg-red-500' : 'bg-emerald-500'"
                                          :style="'width: ' + Math.min((ogDesc.length / 160) * 100, 100) + '%'"></div>
                                 </div>
-                                <span class="text-xs tabular-nums shrink-0" :class="ogDesc.length > 160 ? 'text-red-500 font-semibold' : 'text-gray-400'">
+                                <span class="text-xs tabular-nums shrink-0" :class="ogDesc.length > 160 ? 'text-red-500 font-semibold' : 'text-gray-500'">
                                     <span x-text="ogDesc.length"></span> / 160
                                 </span>
                             </div>
                         </div>
 
                         <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
-                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-2">Preview Saat Dibagikan (WhatsApp / Medsos)</p>
+                            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wide mb-2">Preview Saat Dibagikan (WhatsApp / Medsos)</p>
                             <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
                                 @if($setting->og_image)
                                 <div class="h-24 w-full bg-gray-100 bg-cover bg-center" style="background-image: url('{{ Storage::url($setting->og_image) }}')"></div>
@@ -143,7 +133,7 @@
                                 </div>
                                 @endif
                                 <div class="p-3">
-                                    <p class="text-xs text-gray-400 truncate">{{ url('/') }}</p>
+                                    <p class="text-xs text-gray-500 truncate">{{ url('/') }}</p>
                                     <p class="text-[13px] leading-snug text-blue-700 font-medium truncate" x-text="(ogTitle || @js($setting->seo_title ?? '')).slice(0, 60)"></p>
                                     <p class="text-xs text-gray-500 leading-snug line-clamp-2 mt-0.5" x-text="(ogDesc || 'Deskripsi hasil pencarian website.').slice(0, 160)"></p>
                                 </div>
@@ -160,7 +150,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <x-admin.input name="og_type" label="Tipe Konten (og:type)" placeholder="website" :value="old('og_type', $setting->og_type)"
                                 help="Kosongkan = website. Contoh lain: article, profile." />
-                            <x-admin.input name="og_site_name" label="Nama Situs (og:site_name)" placeholder="DUYUFUNA" :value="old('og_site_name', $setting->og_site_name)"
+                            <x-admin.input name="og_site_name" label="Nama Situs (og:site_name)" placeholder="Zafar Group" :value="old('og_site_name', $setting->og_site_name)"
                                 help="Kosongkan = nama website." />
                         </div>
                         <x-admin.input name="twitter_title" label="Judul" x-model="twTitle" :value="old('twitter_title', $setting->twitter_title)"
@@ -172,7 +162,7 @@
             </div>
 
             <div x-show="tab === 'lanjutan'">
-                <x-admin.form-card title="Lanjutan" description="Pencatatan pengunjung, verifikasi situs, dan sitemap — hanya untuk kebutuhan teknis. Bisa dikosongkan." tone="red">
+                <x-admin.form-card title="Lanjutan" description="Pencatatan pengunjung, verifikasi situs, dan sitemap, hanya untuk kebutuhan teknis. Bisa dikosongkan." tone="red">
                     <div class="space-y-5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <x-admin.input name="google_analytics_id" label="Google Analytics"
@@ -193,7 +183,7 @@
                             <div class="rounded-xl border border-gray-200 bg-gray-50/50 p-4 mt-3">
                                 <p class="text-xs text-gray-500 mb-1">URL Sitemap Anda:</p>
                                 <code class="text-sm font-semibold text-gray-800">{{ url('/sitemap.xml') }}</code>
-                                <p class="text-xs text-gray-400 mt-2">Daftarkan URL ini di Google Search Console.</p>
+                                <p class="text-xs text-gray-500 mt-2">Daftarkan URL ini di Google Search Console.</p>
                             </div>
                         </div>
                     </div>
@@ -220,16 +210,22 @@
                         </div>
                     </div>
                 </x-admin.form-card>
-            </div>
-        </div>
-
-        {{-- Bilah simpan sticky --}}
-        <div class="sticky bottom-0 z-30 bg-white/95 backdrop-blur border-t border-gray-200 mt-2 py-3.5 flex justify-end rounded-b-xl">
-            <button type="submit" class="btn btn-primary">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                Simpan Pengaturan SEO
-            </button>
         </div>
     </form>
+    </div>
+
+    {{-- Bilah aksi tetap di bawah --}}
+    <div class="shrink-0 z-30 bg-white border-t border-gray-200 mt-2 py-3.5">
+        <div class="max-w-3xl mx-auto flex justify-end gap-3 pb-[calc(0.875rem+env(safe-area-inset-bottom))]">
+            <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+                Batal
+            </a>
+            <button type="submit" form="seo-form" class="btn btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                Simpan
+            </button>
+        </div>
+    </div>
 </div>
 @endsection

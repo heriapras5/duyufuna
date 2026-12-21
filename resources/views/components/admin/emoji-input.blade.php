@@ -52,7 +52,7 @@
              :style="'position:fixed;top:' + pos.top + 'px;left:' + pos.left + 'px;width:' + pos.width + 'px;z-index:1000'"
              @click.outside="open = false">
             <div class="bg-white rounded-xl border border-gray-200 shadow-lg p-3">
-                <p class="text-xs font-semibold text-gray-400 mb-2">Pilih emoji sesuai tema</p>
+                <p class="text-xs font-semibold text-gray-500 mb-2">Pilih emoji sesuai tema</p>
                 <div class="grid grid-cols-8 gap-1">
                     @foreach($emojis as $emoji)
                     <button type="button" @click="val = '{{ $emoji }}'; open = false"
@@ -65,5 +65,5 @@
     </template>
 
     @error($name)<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-    @if($help)<p class="text-xs text-gray-400 mt-1">{{ $help }}</p>@endif
+    @if($help)<p class="text-xs text-gray-500 mt-1">{{ $help }}</p>@endif
 </div>

@@ -4,13 +4,7 @@
 @section('page_subtitle', 'Tambah ' . Str::lower($category->itemLabel()) . ' baru untuk "' . $service->title . '"')
 @section('content')
 <div class="max-w-5xl mx-auto">
-    <div class="flex items-center gap-4 mb-6">
-        <a href="{{ route('admin.catalog.items', [$category, $service]) }}" class="btn btn-secondary btn-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
-            Kembali
-        </a>
-    </div>
-
+    
     <form method="POST" action="{{ route('admin.catalog.items.store', [$category, $service]) }}" enctype="multipart/form-data">
         @csrf
         <x-admin.form-card title="Tambah {{ $category->itemLabel() }} Baru"
@@ -62,7 +56,7 @@
                 </div>
                 @endif
                 @if($category->isHandling())
-                {{-- Paket & Tarif — mengikuti urutan kartu publik: Tagline → Include → Tier PAX --}}
+                {{-- Paket & Tarif, mengikuti urutan kartu publik: Tagline, Include, Tier PAX --}}
                 <div class="mt-6 pt-6 border-t border-gray-100">
                     <x-admin.section-title title="Paket & Tarif" subtitle="Isi yang tampil pada kartu paket dan kalkulator PAX di halaman publik." />
                     <div class="mt-5 space-y-5">
@@ -78,12 +72,12 @@
                                 <label class="block text-sm font-medium text-gray-700">Harga per Tier PAX (US$)</label>
                                 <button type="button" @click="add()" class="btn btn-secondary btn-sm">+ Tambah Tier</button>
                             </div>
-                            <p class="text-xs text-gray-400 mb-3">Satu baris = satu rentang jumlah jamaah. Baris yang dikosongkan diabaikan saat disimpan. Deskripsi &amp; tabel harga kartu dibuat otomatis dari data ini.</p>
+                            <p class="text-xs text-gray-500 mb-3">Satu baris = satu rentang jumlah jamaah. Baris yang dikosongkan diabaikan saat disimpan. Deskripsi &amp; tabel harga kartu dibuat otomatis dari data ini.</p>
                         <div class="space-y-2">
                             <div class="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 pb-1.5 border-b border-gray-200">
-                                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Min PAX</p>
-                                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Max PAX</p>
-                                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Harga (US$)</p>
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Min PAX</p>
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Max PAX</p>
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Harga (US$)</p>
                                 <span></span>
                             </div>
                             <template x-for="(t, i) in tiers" :key="i">
@@ -91,20 +85,20 @@
                                     <input type="number" :name="'pax_prices[' + i + '][min]'" x-model="t.min" min="1" class="admin-input">
                                     <input type="number" :name="'pax_prices[' + i + '][max]'" x-model="t.max" min="1" class="admin-input">
                                     <input type="number" :name="'pax_prices[' + i + '][price]'" x-model="t.price" min="0" step="0.01" class="admin-input">
-                                    <button type="button" @click="remove(i)" title="Hapus tier" class="p-2 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition">
+                                    <button type="button" @click="remove(i)" title="Hapus tier" class="p-2 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-500 transition">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                                     </button>
                                 </div>
                             </template>
                         </div>
-                            <p x-show="tiers.length === 0" class="text-xs text-gray-400">Belum ada tier — halaman publik menampilkan &quot;Di luar rentang&quot; untuk semua jumlah PAX.</p>
+                            <p x-show="tiers.length === 0" class="text-xs text-gray-500">Belum ada tier. Halaman publik menampilkan &quot;Di luar rentang&quot; untuk semua jumlah PAX.</p>
                         </div>
                     </div>
                 </div>
                 @endif
                 <div class="pt-2">
                     @if($category->isHandling())
-                    <p class="text-xs text-slate-400">Deskripsi dan tabel harga dihasilkan otomatis dari data paket.</p>
+                    <p class="text-xs text-slate-500">Deskripsi dan tabel harga dihasilkan otomatis dari data paket.</p>
                     @elseif(!$category->isHotel())
                     <x-admin.summernote name="description" label="Deskripsi" :value="old('description')" :height="260" />
                     @endif

@@ -7,7 +7,7 @@
     $statusBadge = [
         'baru' => 'gold',
         'pelanggan' => 'green',
-        'dihubungi' => 'blue',
+        'dihubungi' => 'ink',
         'konversi' => 'green',
         'batal' => 'red',
     ];
@@ -34,7 +34,7 @@
             @endforeach
         </select>
         <input type="date" name="date_from" value="{{ request('date_from') }}" class="admin-input w-auto" title="Dari tanggal">
-        <span class="text-xs text-gray-400 -mx-1">–</span>
+        <span class="text-xs text-gray-500 -mx-1">·</span>
         <input type="date" name="date_to" value="{{ request('date_to') }}" class="admin-input w-auto" title="Sampai tanggal">
     </x-slot:filters>
     <x-slot:actions>
@@ -71,7 +71,7 @@
             @if($t->category)
             <span class="inline-flex items-center bg-emerald-50 text-dark-green text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap">{{ $t->category }}</span>
             @else
-            <span class="text-gray-400 text-sm">-</span>
+            <span class="text-gray-500 text-sm">-</span>
             @endif
         </x-admin.td>
         <x-admin.td><span class="text-[13px] text-gray-600 whitespace-nowrap">{{ $t->device ?? '-' }}</span></x-admin.td>
@@ -115,14 +115,14 @@
         <x-admin.td class="text-center text-sm text-gray-500 tabular-nums">{{ $traffics->firstItem() + $loop->index }}</x-admin.td>
         <x-admin.td class="text-[13px] text-gray-600 whitespace-nowrap tabular-nums">{{ $t->created_at->format('d/m/Y H:i') }}</x-admin.td>
         <x-admin.td>
-            <a href="{{ $t->url }}" target="_blank" rel="noopener" class="block text-[13px] font-medium text-gray-800 hover:text-emerald-600 truncate max-w-[280px]" title="{{ $t->url }}">{{ $t->url }}</a>
+            <a href="{{ $t->url }}" target="_blank" rel="noopener" class="block text-[13px] font-medium text-gray-800 hover:text-gold-text-strong truncate max-w-[280px]" title="{{ $t->url }}">{{ $t->url }}</a>
         </x-admin.td>
         <x-admin.td><span class="text-[13px] text-gray-600 whitespace-nowrap">{{ $t->menu ?? '-' }}</span></x-admin.td>
         <x-admin.td>
             @if($t->category || $t->service)
             <span class="text-[13px] text-gray-600">{{ $t->category ?? '-' }}{{ $t->service ? ' · ' . $t->service : '' }}</span>
             @else
-            <span class="text-gray-400 text-sm">-</span>
+            <span class="text-gray-500 text-sm">-</span>
             @endif
         </x-admin.td>
         <x-admin.td><span class="text-[13px] text-gray-600 whitespace-nowrap">{{ $t->device ?? '-' }}</span></x-admin.td>
@@ -130,7 +130,7 @@
             @if($t->referrer)
             <span class="block text-[12px] text-gray-500 truncate max-w-[220px]" title="{{ $t->referrer }}">{{ $t->referrer }}</span>
             @else
-            <span class="text-gray-400 text-sm">-</span>
+            <span class="text-gray-500 text-sm">-</span>
             @endif
         </x-admin.td>
         <x-admin.td><span class="text-[12px] text-gray-500 tabular-nums">{{ $t->ip ?? '-' }}</span></x-admin.td>

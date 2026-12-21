@@ -27,7 +27,7 @@
              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
         @endif
         <div x-show="selectedId === {{ $item->id }}" x-cloak
-             class="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-emerald-600 text-white text-[9px] font-bold px-2 py-0.5 shadow-lg">
+             class="absolute top-2 right-2 public-badge public-badge-sm public-badge-gold shadow-lg">
             <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
             Dipilih
         </div>
@@ -36,25 +36,25 @@
     {{-- Teks di bawah --}}
     <div class="p-3 sm:p-3.5 flex-1 flex flex-col">
         @if($category)
-        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-dark-green/80 leading-none">{{ $category->name }}</p>
+        <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-dark-green/80 leading-none">{{ $category->name }}</p>
         @endif
         <h3 class="mt-1 font-serif text-base md:text-lg font-bold leading-snug tracking-tight text-slate-950 break-words">{{ $item->title }}</h3>
 
         @if($item->info)
-        <p class="mt-1 text-[13px] md:text-sm font-medium text-slate-700 leading-relaxed line-clamp-3">{{ $item->info }}</p>
+        <p class="mt-1 text-[13px] sm:text-[15px] font-medium text-slate-700 leading-relaxed line-clamp-3">{{ $item->info }}</p>
         @endif
 
         @if($price)
         <div class="mt-2 pt-2 border-t border-dashed border-gray-100">
-            <p class="text-[10px] md:text-[11px] font-bold uppercase tracking-[0.16em] text-dark-green/80 leading-none">Harga</p>
+            <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-dark-green/80 leading-none">Harga</p>
             <p class="mt-1 text-base md:text-lg font-extrabold tabular-nums tracking-tight text-dark-green leading-none">
                 SAR {{ number_format($price, 0, ',', '.') }}
             </p>
         </div>
         @else
         <div class="mt-2 pt-2 border-t border-dashed border-gray-100">
-            <p class="text-[10px] md:text-[11px] font-bold uppercase tracking-[0.16em] text-dark-green/80 leading-none">Harga</p>
-            <p class="mt-1 text-[13px] md:text-sm font-semibold text-slate-700 leading-none">Hubungi kami</p>
+            <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-dark-green/80 leading-none">Harga</p>
+            <p class="mt-1 text-[13px] sm:text-[15px] font-semibold text-slate-700 leading-none">Hubungi kami</p>
         </div>
         @endif
 

@@ -21,7 +21,7 @@
             <div class="min-w-0 flex-1">
                 <h3 class="font-bold text-gray-900 text-base leading-snug break-words">{{ $cat->name }}</h3>
                 @if($cat->subtitle && !in_array($cat->slug, ['hotel', 'laundry', 'buggy-car', 'kursi-roda-umroh']))
-                <p class="text-xs text-gray-400 mt-0.5 line-clamp-1">{{ $cat->subtitle }}</p>
+                <p class="text-xs text-gray-500 mt-0.5 line-clamp-1">{{ $cat->subtitle }}</p>
                 @endif
             </div>
             <div class="flex items-center gap-1 shrink-0 relative z-10">
@@ -35,7 +35,7 @@
                     {{ $cat->services_count }} {{ $catCountLabel }}
                 </span>
             </div>
-            <span class="inline-flex items-center gap-1 text-xs font-semibold text-gold group-hover:text-amber-500 transition shrink-0">
+            <span class="inline-flex items-center gap-1 text-xs font-semibold text-gold-text group-hover:text-gold-text-strong transition shrink-0">
                 Kelola {{ $catManageLabel }}
                 <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </span>
@@ -52,7 +52,7 @@
         <div class="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mx-auto mb-4">
             <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2"/></svg>
         </div>
-        <p class="text-gray-400 text-sm mb-4">{{ request()->filled('search') ? 'Data tidak ditemukan.' : 'Belum ada kategori. Buat kategori pertama Anda.' }}</p>
+        <p class="text-gray-500 text-sm mb-4">{{ request()->filled('search') ? 'Data tidak ditemukan.' : 'Belum ada kategori. Buat kategori pertama Anda.' }}</p>
     </div>
 </x-admin.card>
 @endif

@@ -2,16 +2,16 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Export Data Traffic - DUYUFUNA</title>
+    <title>Export Data Traffic - Zafar Group</title>
     <style>
         * { box-sizing: border-box; }
         body { font-family: 'DejaVu Sans', sans-serif; color: #111827; font-size: 10px; }
-        .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #005C3B; padding-bottom: 8px; margin-bottom: 12px; }
-        .header h1 { margin: 0; font-size: 18px; color: #005C3B; }
+        .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #1E1E1E; padding-bottom: 8px; margin-bottom: 12px; }
+        .header h1 { margin: 0; font-size: 18px; color: #1E1E1E; }
         .header p { margin: 2px 0 0; color: #6B7280; font-size: 11px; }
         table { width: 100%; border-collapse: collapse; }
         th, td { border: 1px solid #E5E7EB; padding: 5px 6px; text-align: left; vertical-align: top; }
-        th { background: #005C3B; color: #ffffff; font-weight: bold; font-size: 9px; text-transform: uppercase; letter-spacing: 0.02em; }
+        th { background: #1E1E1E; color: #ffffff; font-weight: bold; font-size: 9px; text-transform: uppercase; letter-spacing: 0.02em; }
         td.num, th.num { text-align: center; width: 28px; }
         td.time, th.time { white-space: nowrap; width: 96px; }
         .striped tr:nth-child(even) { background: #FAFAFA; }
@@ -24,7 +24,7 @@
     <div class="header">
         <div>
             <h1>Data Traffic (Form Konsultasi)</h1>
-            <p>DUYUFUNA Travel Umroh &amp; Haji</p>
+            <p>Zafar Group Travel Umroh &amp; Haji</p>
         </div>
         <p>Diekspor pada: {{ $exportedAt }}</p>
     </div>

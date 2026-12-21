@@ -22,7 +22,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </x-slot:icon>
             <div class="max-w-5xl space-y-5">
-                <x-admin.input name="title" label="Nama {{ $category->itemLabel() }}" required placeholder="Contoh: Tawaf, Sa'i, Paket 1–5 kg" :value="old('title')" />
+                <x-admin.input name="title" label="Nama {{ $category->itemLabel() }}" required placeholder="Contoh: Tawaf, Sa'i, Paket 1 sampai 5 kg" :value="old('title')" />
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <x-admin.input name="price" type="number" step="1" min="0" label="Harga (SAR)" placeholder="cth: 110" :value="old('price')" help="Harga dalam Riyal Saudi. Kosongkan jika belum ada." />
                 </div>
@@ -68,7 +68,7 @@
                 <h3 class="font-bold text-gray-900 text-base truncate">{{ $item->title }}</h3>
             </div>
             @if($item->price_per_night !== null)
-            <p class="mt-1 text-xs font-semibold text-emerald-600">SAR {{ number_format((float) $item->price_per_night, 0, ',', '.') }}</p>
+            <p class="mt-1 text-xs font-semibold text-gold-text">SAR {{ number_format((float) $item->price_per_night, 0, ',', '.') }}</p>
             @endif
             @if($item->info)
             <div class="mt-1.5 pt-1.5 border-t border-gray-100 border-dashed">
@@ -78,11 +78,11 @@
             <div class="mt-4 pt-4 border-t border-gray-50 flex items-center justify-end gap-1">
                 <a href="{{ route('admin.services.items.edit', $item) }}"
                         title="Edit"
-                        class="p-2 rounded-lg hover:bg-emerald-50 text-gray-400 hover:text-emerald-600 transition">
+                        class="p-2 rounded-lg hover:bg-emerald-50 text-gray-500 hover:text-gold-text-strong transition">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
                 </a>
                 <button type="button" onclick="confirmDelete('{{ route('admin.services.items.destroy', $item) }}')" title="Hapus"
-                        class="p-2 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition">
+                        class="p-2 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-500 transition">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                 </button>
             </div>

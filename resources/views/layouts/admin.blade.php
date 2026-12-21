@@ -9,44 +9,46 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <meta name="status-toggle-url" content="{{ route('admin.status.toggle') }}">
-    @php $iconUrl = ($globalSetting && $globalSetting->favicon)
-        ? Storage::url($globalSetting->favicon)
-        : (($globalSetting && $globalSetting->logo) ? Storage::url($globalSetting->logo) : asset('favicon.ico')); @endphp
+    @php
+        $iconVersion = ($globalSetting && $globalSetting->updated_at) ? '?v=' . $globalSetting->updated_at->timestamp : '';
+        $iconUrl = ($globalSetting && $globalSetting->favicon)
+            ? Storage::url($globalSetting->favicon) . $iconVersion
+            : (($globalSetting && $globalSetting->logo) ? Storage::url($globalSetting->logo) . $iconVersion : asset('favicon.ico') . $iconVersion);
+    @endphp
     <link rel="icon" type="image/png" sizes="128x128" href="{{ $iconUrl }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ $iconUrl }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ $iconUrl }}">
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ $iconUrl }}" sizes="any">
     @vite(['resources/css/app.css', 'resources/css/admin-summernote.css', 'resources/js/app.js', 'resources/js/admin.js'])
     @stack('head')
 </head>
 <body class="font-sans bg-gray-50 admin-content-bg" x-data="{ sidebarOpen: false, sidebarCollapsed: false }">
     <div class="flex overflow-hidden admin-frame">
-        <aside class="fixed inset-y-0 left-0 z-40 w-72 admin-sidebar text-white sidebar-transition flex flex-col
+        <aside class="fixed inset-y-0 left-0 z-40 w-72 admin-sidebar text-[#141414] sidebar-transition flex flex-col
                     lg:static lg:inset-auto lg:w-auto"
                 :class="{
-                    '-translate-x-full': !sidebarOpen,
-                    'translate-x-0': sidebarOpen,
-                    'lg:translate-x-0': true,
+                    'sidebar-open': sidebarOpen,
                     'is-collapsed': sidebarCollapsed
                 }"
                 @click.away="sidebarOpen = false">
 
             <a href="{{ route('admin.dashboard') }}"
-               class="flex items-center h-16 px-4 border-b border-white/10 relative z-10 hover:bg-white/5 transition"
+               class="flex items-center h-16 px-4 border-b border-[#E7D9B8] relative z-10 hover:bg-[#F5A623]/10 transition"
                :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
                 @if($globalSetting && $globalSetting->logo)
-                <div class="w-11 h-11 rounded-xl bg-white/10 p-1 flex items-center justify-center shrink-0 transition-colors duration-300 hover:bg-white/15">
+                <div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full shrink-0 ring-1 ring-[#F5A623]/40">
                     <img src="{{ Storage::url($globalSetting->logo) }}" alt="{{ $globalSetting->website_name ?? 'Logo' }}"
-                         class="w-full h-full object-contain transition-all duration-300 hover:scale-105 hover:drop-shadow-[0_0_10px_rgba(245,215,110,0.55)] hover:brightness-110">
+                         width="48" height="48"
+                         class="w-full h-full object-contain rounded-full logo-3d">
                 </div>
                 @else
-                <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                <div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-[#F5A623]/15 flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
                 </div>
                 @endif
                 <div class="min-w-0 ml-3" x-show="!sidebarCollapsed">
-                    <h1 class="text-sm font-bold text-white leading-tight font-serif">{{ $globalSetting->website_name ?? 'DUYUFUNA' }}</h1>
-                    <p class="text-[11px] text-gold leading-tight mt-0.5 tracking-wider uppercase font-semibold">{{ $globalSetting->tagline ?? 'MELAYANI TAMU ALLAH, SEPENUH HATI' }}</p>
+                    <h1 class="text-[15px] font-bold text-[#141414] leading-tight font-serif">{{ $globalSetting->website_name ?? 'Zafar Group' }}</h1>
+                    <p title="{{ $globalSetting->tagline ?? 'MELAYANI TAMU ALLAH, SEPENUH HATI' }}" class="text-[9px] text-[#6E4A06] leading-tight mt-0.5 tracking-[0.08em] uppercase font-semibold whitespace-nowrap overflow-hidden text-ellipsis">{{ $globalSetting->tagline ?? 'MELAYANI TAMU ALLAH, SEPENUH HATI' }}</p>
                 </div>
             </a>
 
@@ -113,6 +115,16 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 nav-icon"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
                     <span x-show="!sidebarCollapsed">Leads</span>
                 </a>
+                @php($unreadPesanMasuk = \App\Models\ContactMessage::where('is_read', false)->count())
+                <a href="{{ route('admin.contact-messages.index') }}"
+                   class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group {{ request()->routeIs('admin.contact-messages.*') ? 'active-nav' : '' }}"
+                   :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 nav-icon"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+                    <span x-show="!sidebarCollapsed">Pesan Masuk</span>
+                    @if($unreadPesanMasuk > 0)
+                    <span class="ml-auto rounded-full bg-[#F5A623] text-[#141414] text-[10px] font-bold px-2 py-0.5" x-show="!sidebarCollapsed">{{ $unreadPesanMasuk }}</span>
+                    @endif
+                </a>
                 <a href="{{ route('admin.traffics.index') }}"
                    class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group {{ request()->routeIs('admin.traffics.*') ? 'active-nav' : '' }}"
                    :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
@@ -145,9 +157,9 @@
 
             </nav>
 
-            <div class="px-3 py-3 border-t border-white/10 relative z-10 text-center" x-show="!sidebarCollapsed">
-                <p class="text-[10px] text-white/40 leading-snug whitespace-nowrap overflow-hidden text-ellipsis">
-                    &copy; {{ date('Y') }} {{ $globalSetting->website_name ?? 'DUYUFUNA' }} &middot; All rights reserved.
+            <div class="px-3 py-3 border-t border-[#E7D9B8] relative z-10 text-center" x-show="!sidebarCollapsed">
+                <p class="text-[11px] text-[#6B7280] leading-snug whitespace-nowrap overflow-hidden text-ellipsis">
+                    &copy; {{ date('Y') }} {{ $globalSetting->website_name ?? 'Zafar Group' }} &middot; All rights reserved.
                 </p>
             </div>
 
@@ -171,7 +183,7 @@
                     </div>
                     @endif
                     @hasSection('page_subtitle')
-                    <p class="text-xs text-gray-400 mt-0.5 truncate pl-3.5">@yield('page_subtitle')</p>
+                    <p class="text-xs text-gray-500 mt-0.5 truncate pl-3.5">@yield('page_subtitle')</p>
                     @endif
                 </div>
 
@@ -190,9 +202,9 @@
                             @endif
                             <div class="hidden sm:block min-w-0 text-left">
                                 <p class="text-sm font-semibold text-gray-800 truncate max-w-[120px] leading-tight">{{ Auth::user()->name }}</p>
-                                <p class="text-[10px] text-gray-400 leading-tight">{{ Auth::user()->isSuperAdmin() ? 'Super Admin' : 'Admin' }}</p>
+                                <p class="text-[10px] text-gray-500 leading-tight">{{ Auth::user()->isSuperAdmin() ? 'Super Admin' : 'Admin' }}</p>
                             </div>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400 group-hover:text-gray-600 transition"><path d="m6 9 6 6 6-6"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500 group-hover:text-gray-700 transition"><path d="m6 9 6 6 6-6"/></svg>
                         </button>
                         <div x-show="open" @click.outside="open = false" x-cloak
                              x-transition:enter="transition ease-out duration-200"
@@ -204,9 +216,9 @@
                              class="absolute right-0 top-14 w-56 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 overflow-hidden">
                             <div class="px-4 py-2.5 border-b border-gray-50 mb-1">
                                 <p class="text-sm font-semibold text-gray-900">{{ Auth::user()->name }}</p>
-                                <p class="text-xs text-gray-400">{{ Auth::user()->email }}</p>
+                                <p class="text-xs text-gray-500">{{ Auth::user()->email }}</p>
                             </div>
-                            <a href="{{ route('admin.profile') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-amber-50 hover:text-gold transition">
+                            <a href="{{ route('admin.profile') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-amber-50 hover:text-gold-text transition">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                                 Profil
                             </a>
@@ -223,13 +235,13 @@
                 </div>
             </header>
 
-            <main class="flex-1 overflow-y-auto p-4 lg:p-5 xl:p-6">
+            <main class="flex-1 min-h-0 p-4 lg:p-5 xl:p-6 @yield('main_class', 'overflow-y-auto')">
                 <div class="fixed top-4 right-4 z-50 max-w-sm w-full space-y-2">
                     <x-flash-message type="success" :message="session('success')" />
                     <x-flash-message type="error" :message="session('error')" />
                 </div>
 
-                <div x-show="sidebarOpen" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-30 lg:hidden" @click="sidebarOpen = false"></div>
+                <div x-cloak x-show="sidebarOpen" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-30 lg:hidden" @click="sidebarOpen = false"></div>
 
                 @yield('content')
             </main>

@@ -30,10 +30,10 @@
         @endif
     </div>
     <div class="flex-1 flex flex-col p-3.5 md:p-4">
-        <h3 class="text-sm md:text-base font-bold text-gray-900 leading-snug line-clamp-2 group-hover:text-dark-green transition-colors">{{ $service->title }}</h3>
+        <h3 class="text-sm sm:text-base font-semibold tracking-[-0.01em] text-gray-900 leading-snug line-clamp-2 group-hover:text-dark-green transition-colors">{{ $service->title }}</h3>
         @if($cardDesc)
         <div class="mt-2 pt-2 border-t border-gray-100 border-dashed">
-            <p class="text-xs md:text-[13px] text-gray-500 leading-relaxed line-clamp-3">{{ $cardDesc }}</p>
+            <p class="text-[13px] sm:text-sm text-gray-500 leading-relaxed line-clamp-3">{{ $cardDesc }}</p>
         </div>
         @endif
 
@@ -45,12 +45,12 @@
                 : ('Pilihan ' . ($recCat ? $recCat->itemLabel() : 'Item'));
         @endphp
         <div class="mt-2.5 pt-2.5 border-t border-gray-100 border-dashed">
-            <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold/80 leading-none">{{ $recLabel }}</p>
+            <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-gold-text leading-none">{{ $recLabel }}</p>
             <ul class="mt-1.5 space-y-1">
                 @foreach($recommended as $hotel)
                 @php $hotelHref = $hotel->slug ? route('detail.show', $hotel->slug) : null; @endphp
-                <li class="flex items-start gap-1.5 text-xs md:text-[13px] text-gray-600 leading-snug">
-                    <span class="text-emerald-600 leading-snug shrink-0">•</span>
+                <li class="flex items-start gap-1.5 text-[13px] sm:text-sm text-gray-600 leading-snug">
+                    <span class="text-gold-text leading-snug shrink-0">•</span>
                     @if($hotelHref)
                     <a href="{{ $hotelHref }}" class="hover:text-dark-green transition-colors line-clamp-1">{{ $hotel->title }}</a>
                     @else
@@ -63,7 +63,7 @@
         @endif
 
         <span class="mt-auto pt-3">
-            <span class="inline-flex items-center justify-center gap-1.5 w-full rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-xs md:text-[13px] font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:bg-slate-50 group-hover:shadow-md">
+            <span class="inline-flex items-center justify-center gap-1.5 w-full rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-[13px] sm:text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:bg-slate-50 group-hover:shadow-md">
                 Lihat Detail
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
             </span>

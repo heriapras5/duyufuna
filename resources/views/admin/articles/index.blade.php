@@ -4,7 +4,7 @@
 @section('content')
 <x-admin.search route="admin.articles.index">
     <x-slot:actions>
-        <x-admin.add-button route="admin.articles.create" label="Tambah Data" />
+        <x-admin.add-button route="admin.articles.create" label="Tambah" />
     </x-slot:actions>
 </x-admin.search>
 
@@ -27,7 +27,7 @@
             @if($a->image)
             <img src="{{ Storage::url($a->image) }}" data-popup-image="{{ Storage::url($a->image) }}" alt="{{ $a->title }}" class="w-24 h-14 rounded-lg object-cover border border-gray-100 cursor-zoom-in" title="Klik untuk perbesar">
             @else
-            <span class="text-xs text-gray-400">-</span>
+            <span class="text-xs text-gray-500">-</span>
             @endif
         </x-admin.td>
         <x-admin.td>

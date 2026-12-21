@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\SitemapController;
 
@@ -13,6 +14,8 @@ Route::get('/tentang-kami', [App\Http\Controllers\PageController::class, 'tentan
 Route::get('/galeri', [App\Http\Controllers\PageController::class, 'galeri'])->name('pages.galeri');
 Route::get('/testimoni', [App\Http\Controllers\PageController::class, 'testimoni'])->name('pages.testimoni');
 Route::get('/faq', [App\Http\Controllers\PageController::class, 'faq'])->name('pages.faq');
+Route::get('/kontak', [App\Http\Controllers\PageController::class, 'kontak'])->name('pages.kontak');
+Route::post('/kontak', [ContactController::class, 'store'])->name('kontak.store');
 Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
 Route::get('/category/{slug}', [App\Http\Controllers\CategoryController::class, 'show'])->name('category.show');
 Route::get('/category/{category}/{service}', [App\Http\Controllers\CategoryController::class, 'showService'])->name('category.service');
@@ -100,6 +103,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('leads-export-pdf', [App\Http\Controllers\Admin\CustomerController::class, 'exportPdf'])->name('customers.export-pdf');
     Route::get('leads-pdf-preview', [App\Http\Controllers\Admin\CustomerController::class, 'pdfPreview'])->name('customers.pdf-preview');
     Route::put('leads/{customer}/status', [App\Http\Controllers\Admin\CustomerController::class, 'updateStatus'])->name('customers.status');
+    Route::get('pesan-masuk', [App\Http\Controllers\Admin\ContactMessageController::class, 'index'])->name('contact-messages.index');
+    Route::get('pesan-masuk/{contactMessage}', [App\Http\Controllers\Admin\ContactMessageController::class, 'show'])->name('contact-messages.show');
+    Route::put('pesan-masuk/{contactMessage}/read', [App\Http\Controllers\Admin\ContactMessageController::class, 'markRead'])->name('contact-messages.read');
+    Route::delete('pesan-masuk/{contactMessage}', [App\Http\Controllers\Admin\ContactMessageController::class, 'destroy'])->name('contact-messages.destroy');
     Route::get('traffics', [App\Http\Controllers\Admin\TrafficController::class, 'index'])->name('traffics.index');
     Route::delete('traffics/{traffic}', [App\Http\Controllers\Admin\TrafficController::class, 'destroy'])->name('traffics.destroy');
     Route::get('traffics-export-excel', [App\Http\Controllers\Admin\TrafficController::class, 'exportExcel'])->name('traffics.export-excel');

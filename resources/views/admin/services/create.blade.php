@@ -3,12 +3,6 @@
 @section('page_title', 'Tambah Layanan')
 @section('content')
 @php $isFormMode = $category->pageType() === 'form'; @endphp
-<div class="flex items-center gap-4 mb-6">
-    <a href="{{ route('admin.categories.show', $category) }}" class="btn btn-secondary btn-sm">
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
-        Kembali
-    </a>
-</div>
 <div class="max-w-3xl mx-auto">
     <form method="POST" action="{{ route('admin.services.store') }}" enctype="multipart/form-data">
         @csrf
@@ -24,7 +18,7 @@
                         <div class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm font-medium text-gray-600">
                             <span>{{ $category->icon }}</span> {{ $category->name }}
                         </div>
-                        <p class="text-xs text-gray-400 mt-1.5">Kategori otomatis sesuai halaman Kategori Layanan.</p>
+                        <p class="text-xs text-gray-500 mt-1.5">Kategori otomatis sesuai halaman Kategori Layanan.</p>
                     </div>
                     <div class="space-y-5">
                         <x-admin.input name="title" label="Nama Layanan" required placeholder="Contoh: Paket Umroh Hemat 12 Hari" :value="old('title')" />
@@ -57,7 +51,7 @@
             @endif
 
             @if($category->isCatalog())
-            <x-admin.form-card title="Sub-Layanan Katalog" description="Kategori ini dikelola sebagai katalog — sub-layanan dikelola per grup." tone="blue">
+            <x-admin.form-card title="Sub-Layanan Katalog" description="Kategori ini dikelola sebagai katalog, sub-layanan dikelola per grup." tone="blue">
                 <x-slot:icon>
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                 </x-slot:icon>

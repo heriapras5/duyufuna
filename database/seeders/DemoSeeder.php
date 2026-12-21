@@ -12,19 +12,19 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
-        $fallbackImage = Storage::disk('public')->files('settings')[0] ?? 'settings/logo-duyufuna.jpg';
+        $fallbackImage = Storage::disk('public')->files('settings')[0] ?? 'settings/zafar-group-logo.webp';
 
         Setting::updateOrCreate(
             ['id' => 1],
             [
-                'about_title' => 'DUYUFUNA - Pelayanan Umroh & Haji Profesional',
+                'about_title' => 'Zafar Group - Pelayanan Umroh & Haji Profesional',
                 'about_banner' => $fallbackImage,
-                'about_body' => '<p>DUYUFUNA melayani kebutuhan umroh dan haji Anda mulai dari hotel, visa, transportasi, handling bandara dan hotel, catering, hingga laundry dan layanan penunjang lainnya.</p><p>Kami berkomitmen memberikan pelayanan yang amanah, profesional, dan nyaman agar ibadah Anda berjalan lancar dan khusyuk.</p>',
+                'about_body' => '<p>Zafar Group melayani kebutuhan umroh dan haji Anda mulai dari hotel, visa, transportasi, handling bandara dan hotel, catering, hingga laundry dan layanan penunjang lainnya.</p><p>Kami berkomitmen memberikan pelayanan yang amanah, profesional, dan nyaman agar ibadah Anda berjalan lancar dan khusyuk.</p>',
             ]
         );
 
         $testimonials = [
-            ['name' => 'H. Ahmad Fauzi', 'review' => 'Pelayanan DUYUFUNA sangat memuaskan, hotel dan catering nya nyaman. Sangat direkomendasikan.', 'rating' => 5],
+            ['name' => 'H. Ahmad Fauzi', 'review' => 'Pelayanan Zafar Group sangat memuaskan, hotel dan catering nya nyaman. Sangat direkomendasikan.', 'rating' => 5],
             ['name' => 'Ibu Siti Rahma', 'review' => 'Transportasi dan handling bandara lancar, tim ramah dan siap. Perjalanan ibadah kami jadi tenang.', 'rating' => 5],
             ['name' => 'Bp. Budi Santoso', 'review' => 'Proses visa dan pengurusan dokumen cepat dan jelas. Alhamdulillah puas beribadah ke Tanah Suci.', 'rating' => 4],
         ];

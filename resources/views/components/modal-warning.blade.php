@@ -26,7 +26,7 @@
         <p class="text-sm text-gray-500 mb-6">{{ $message }}</p>
         <div class="flex items-center gap-3 justify-center">
             <button @click="open = false" type="button" class="px-6 py-2.5 border border-gray-200 hover:bg-gray-50 text-gray-600 text-sm font-medium rounded-xl transition">Batal</button>
-            <button type="button" id="{{ $id }}-confirm" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium rounded-xl transition shadow-sm">{{ $confirmText }}</button>
+            <button type="button" id="{{ $id }}-confirm" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-[#1E1E1E] text-sm font-medium rounded-xl transition shadow-sm">{{ $confirmText }}</button>
         </div>
     </div>
 </div>

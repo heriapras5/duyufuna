@@ -53,23 +53,23 @@
         <h3 class="mt-3 font-serif text-base sm:text-lg md:text-xl font-bold text-slate-950 leading-tight text-center break-words">{{ $item->title }}</h3>
         @if($pricePerPax !== null)
         <p class="mt-2 text-[13px] font-semibold text-slate-700">Mulai</p>
-        <p class="mt-0.5 text-xl md:text-2xl font-extrabold text-slate-950 leading-none tabular-nums">${{ number_format($pricePerPax, 2) }} <span class="text-[13px] md:text-sm font-medium text-slate-500">/ Pax</span></p>
+        <p class="mt-0.5 text-xl md:text-2xl font-extrabold text-slate-950 leading-none tabular-nums">${{ number_format($pricePerPax, 2) }} <span class="text-[13px] sm:text-[15px] font-medium text-slate-500">/ Pax</span></p>
         @endif
     </div>
 
     {{-- Body: tagline + include + detail harga --}}
     <div class="p-4 sm:p-5 flex-1 flex flex-col min-h-0">
         @if($item->tagline)
-        <p class="text-[13px] md:text-sm font-medium leading-5 md:leading-6 text-slate-700 line-clamp-2">{{ $item->tagline }}</p>
+        <p class="text-[13px] sm:text-[15px] font-medium leading-5 md:leading-6 text-slate-700 line-clamp-2">{{ $item->tagline }}</p>
         @endif
 
         @if(count($benefits) > 0)
         <div class="mt-3 pt-3 border-t border-dashed border-slate-200">
-            <p class="text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-green/80 leading-none mb-2">Include</p>
+            <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-dark-green/80 leading-none mb-2">Include</p>
             <ul class="space-y-1.5">
                 @foreach($benefits as $b)
-                <li class="flex items-start gap-2 text-[13px] md:text-sm text-slate-700 leading-snug">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 shrink-0 text-emerald-600"><path d="M20 6 9 17l-5-5"/></svg>
+                <li class="flex items-start gap-2 text-[13px] sm:text-[15px] text-slate-700 leading-snug">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 shrink-0 text-gold-text"><path d="M20 6 9 17l-5-5"/></svg>
                     <span>{{ $b }}</span>
                 </li>
                 @endforeach
@@ -81,12 +81,12 @@
         @if(count($paxPrices) > 0)
         <div class="mt-auto pt-3">
             <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 overflow-hidden">
-                <p class="px-3 py-2 text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-green leading-none bg-emerald-100/60 border-b border-emerald-100">Detail Harga</p>
+                <p class="px-3 py-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-dark-green leading-none bg-emerald-100/60 border-b border-emerald-100">Detail Harga</p>
                 <ul class="divide-y divide-emerald-100/70 px-3 py-1">
                     @foreach($paxPrices as $t)
                     <li class="flex items-center justify-between py-1.5 gap-3">
-                        <span class="text-xs text-slate-600">{{ $t['min'] }}–{{ $t['max'] }} Pax</span>
-                        <span class="text-xs font-bold tabular-nums text-dark-green">${{ number_format($t['price'], 2) }}<span class="font-medium text-slate-400">/Pax</span></span>
+                        <span class="text-xs text-slate-600">{{ $t['min'] }} - {{ $t['max'] }} Pax</span>
+                        <span class="text-xs font-bold tabular-nums text-dark-green">${{ number_format($t['price'], 2) }}<span class="font-medium text-slate-500">/Pax</span></span>
                     </li>
                     @endforeach
                 </ul>

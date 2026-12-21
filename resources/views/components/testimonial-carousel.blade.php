@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
         <div class="text-center mb-10 md:mb-14">
             <span class="section-label">{{ $globalSetting->testimonial_label ?? 'Testimonial' }}</span>
-            <h2 class="font-serif text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 leading-tight mt-3">{!! $globalSetting->testimonial_title ?? 'Apa Kata <span class="text-dark-green">Jamaah</span>?' !!}</h2>
+            <h2 class="font-serif text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 leading-tight mt-3">{!! highlight_brand_text($globalSetting->testimonial_title ?? 'Apa Kata Jamaah?', 'Jamaah', 'text-dark-green') !!}</h2>
             <p class="text-gray-500 text-sm md:text-base mt-3 max-w-lg mx-auto">{{ $globalSetting->testimonial_subtitle ?? 'Pengalaman nyata dari jamaah yang telah menggunakan layanan kami' }}</p>
         </div>
 
@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     </a>
                     @else
                     <div class="relative w-full aspect-[3/4] rounded-xl border border-slate-200 bg-white flex items-center justify-center">
-                        <div class="w-14 h-14 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+                        <div class="w-14 h-14 rounded-xl bg-emerald-50 flex items-center justify-center text-gold-text">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                         </div>
                     </div>

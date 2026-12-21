@@ -8,8 +8,8 @@
 
 @php
     $tones = [
-        'green' => 'bg-emerald-50 text-emerald-700',
-        'emerald' => 'bg-emerald-50 text-emerald-700',
+        'green' => 'bg-emerald-50 text-gold-text-strong',
+        'emerald' => 'bg-emerald-50 text-gold-text-strong',
         'amber' => 'bg-amber-50 text-amber-700',
         'blue' => 'bg-sky-50 text-sky-700',
         'purple' => 'bg-purple-50 text-purple-700',

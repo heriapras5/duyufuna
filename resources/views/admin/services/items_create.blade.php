@@ -4,13 +4,7 @@
 @section('page_subtitle', 'Tambah ' . Str::lower($category->itemLabel()) . ' baru pada "' . $service->title . '"')
 @section('content')
 <div class="max-w-3xl mx-auto">
-    <div class="flex items-center gap-4 mb-6">
-        <a href="{{ route('admin.services.items', $service) }}" class="btn btn-secondary btn-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
-            Kembali
-        </a>
-    </div>
-
+    
     <form method="POST" action="{{ route('admin.services.items.store', $service) }}" enctype="multipart/form-data">
         @csrf
         <x-admin.form-card title="Tambah {{ $category->itemLabel() }} Baru"

@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', $category->meta_title ?: $category->name)
-@section('meta_description', $category->meta_description ?: 'Layanan ' . $category->name . ' di DUYUFUNA')
+@section('meta_description', $category->meta_description ?: 'Layanan ' . $category->name . ' di Zafar Group')
 @section('seo_keywords', $category->meta_keywords)
 @section('og_image', $services->first()?->image)
 
@@ -15,7 +15,7 @@
 @section('content')
 <div class="px-4 md:px-6 lg:px-8 pt-5 pb-10 md:pt-6 md:pb-12 max-w-7xl mx-auto space-y-4 sm:space-y-6">
     <div class="flex items-center gap-3 sm:gap-4">
-        <a href="{{ route('home') }}" class="w-7 h-7 md:w-8 md:h-8 rounded-xl bg-white hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-600 transition shrink-0 border border-slate-200/60 shadow-sm">
+        <a href="{{ route('home') }}" class="w-7 h-7 md:w-8 md:h-8 rounded-xl bg-white hover:bg-slate-50 flex items-center justify-center text-slate-500 hover:text-slate-600 transition shrink-0 border border-slate-200/60 shadow-sm">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
         </a>
         <div class="min-w-0">
@@ -109,7 +109,7 @@
                 <div class="px-4 sm:px-5 pt-5 pb-4 border-b border-dashed border-gray-100 bg-gradient-to-br from-emerald-50/60 to-white flex items-start justify-between gap-3">
                     <div>
                         <h2 class="font-serif text-sm md:text-base font-bold text-gray-900 leading-tight">Konsultasi {{ $category->name }}</h2>
-                        <p class="text-[11px] md:text-xs text-gray-600 mt-0.5">Isi data Anda, request akan dikirim via WhatsApp.</p>
+                        <p class="text-[13px] sm:text-sm text-gray-600 mt-0.5">Isi data Anda, request akan dikirim via WhatsApp.</p>
                     </div>
                     <button type="button" @click="formOpen = false" aria-label="Tutup"
                             class="lg:hidden w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 transition shrink-0">
@@ -121,11 +121,11 @@
                 @if(!in_array($category->slug, ['muthawif', 'laundry']))
                 <div class="px-4 sm:px-5 pt-4" x-show="selectedId" x-cloak>
                     <div class="rounded-xl border border-gold/25 bg-amber-50/50 p-3.5 flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-lg bg-gold/10 flex items-center justify-center text-gold shrink-0">
+                        <div class="w-9 h-9 rounded-lg bg-gold/10 flex items-center justify-center text-gold-text shrink-0">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                         </div>
                             <div class="min-w-0 flex-1">
-                            <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold leading-none">{{ $category->itemLabel() }} dipilih</p>
+                            <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-gold-text leading-none">{{ $category->itemLabel() }} dipilih</p>
                             <p class="mt-1 text-sm font-bold text-gray-900 leading-tight" x-text="selectedTitle"></p>
                         </div>
                     </div>
@@ -142,7 +142,7 @@
                         @if($category->slug === 'muthawif')
                         <input type="hidden" name="item_title" :value="'Muthawif ' + selectedTitle">
                         @elseif(in_array($category->slug, ['buggy-car', 'kursi-roda-umroh']))
-                        <input type="hidden" name="item_title" :value="serviceTitle ? selectedTitle + ' — ' + serviceTitle : selectedTitle">
+                        <input type="hidden" name="item_title" :value="serviceTitle ? selectedTitle + ', ' + serviceTitle : selectedTitle">
                         @else
                         <input type="hidden" name="item_title" :value="selectedTitle">
                         @endif
@@ -169,7 +169,7 @@
                                         <button type="button" aria-label="Tanggal"
                                                 onclick="const el = this.parentElement.querySelector('input[type=date]'); try { el.showPicker() } catch (e) { el.focus() }"
                                                 class="w-full flex items-center px-3 py-2.5 pr-16 rounded-xl border border-gray-200 bg-gray-50/50 focus-within:bg-white focus-within:ring-2 focus-within:ring-gold/40 focus-within:border-gold text-sm text-left transition cursor-pointer"
-                                                :class="laundryDate ? 'text-gray-900' : 'text-gray-400'">
+                                                :class="laundryDate ? 'text-gray-900' : 'text-gray-500'">
                                             <span x-text="laundryDate ? fmtDate(laundryDate) : 'dd/mm/yyyy'">dd/mm/yyyy</span>
                                         </button>
                                         <div class="absolute inset-y-0 right-0 w-16 flex items-center justify-center gap-1 pointer-events-none text-gray-300">
@@ -182,7 +182,7 @@
                                         <button type="button" aria-label="Jam"
                                                 onclick="const el = this.parentElement.querySelector('input[type=time]'); try { el.showPicker() } catch (e) { el.focus() }"
                                                 class="w-full flex items-center px-3 py-2.5 pr-16 rounded-xl border border-gray-200 bg-gray-50/50 focus-within:bg-white focus-within:ring-2 focus-within:ring-gold/40 focus-within:border-gold text-sm text-left transition cursor-pointer"
-                                                :class="laundryTime ? 'text-gray-900' : 'text-gray-400'">
+                                                :class="laundryTime ? 'text-gray-900' : 'text-gray-500'">
                                             <span x-text="laundryTime ? laundryTime : 'hh:mm'">hh:mm</span>
                                         </button>
                                         <div class="absolute inset-y-0 right-0 w-16 flex items-center justify-center gap-1 pointer-events-none text-gray-300">
@@ -222,7 +222,7 @@
                             {{-- Ringkasan pilihan & kalkulasi hari --}}
                             <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 space-y-2.5" x-show="selectedId" x-cloak>
                                 <div class="flex items-center gap-2.5">
-                                    <div class="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
+                                    <div class="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-gold-text-strong shrink-0">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                                     </div>
                                     <p class="min-w-0 flex-1 text-xs font-bold text-gray-900 leading-relaxed">
@@ -232,9 +232,9 @@
                                     </p>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-dashed border-emerald-200">
-                                    <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-700 leading-none">Total</p>
+                                    <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-gold-text-strong leading-none">Total</p>
                                     <p class="text-base font-extrabold tabular-nums tracking-tight text-dark-green leading-none"
-                                       x-text="selectedPrice && days >= 1 ? 'SAR ' + new Intl.NumberFormat('id-ID').format(Math.round(selectedPrice * days)) : 'SAR —'"></p>
+                                       x-text="selectedPrice && days >= 1 ? 'SAR ' + new Intl.NumberFormat('id-ID').format(Math.round(selectedPrice * days)) : 'SAR, '"></p>
                                 </div>
                                 <p class="text-[11px] text-gray-500 leading-snug" x-show="selectedPrice" x-cloak>
                                     Harga aktif: <span class="font-bold text-gray-700" x-text="'SAR ' + new Intl.NumberFormat('id-ID').format(Math.round(selectedPrice)) + ' / hari'"></span>
@@ -246,17 +246,17 @@
                             {{-- Ringkasan paket terpilih --}}
                             <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3" x-show="selectedId" x-cloak>
                                 <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
+                                    <div class="w-9 h-9 rounded-lg bg-emerald-100 flex items-center justify-center text-gold-text-strong shrink-0">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
                                     </div>
                                     <div class="min-w-0 flex-1">
-                                        <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-700 leading-none">Paket dipilih</p>
+                                        <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-gold-text-strong leading-none">Paket dipilih</p>
                                         <p class="mt-1 text-sm font-bold text-gray-900 leading-snug break-words" x-text="selectedTitle"></p>
                                         <p class="mt-0.5 text-[11px] text-gray-500 leading-snug break-words" x-show="selectedInfo" x-cloak x-text="selectedInfo"></p>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-dashed border-emerald-200">
-                                    <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-700 leading-none">Harga</p>
+                                    <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-gold-text-strong leading-none">Harga</p>
                                     <p class="text-base font-extrabold tabular-nums tracking-tight text-dark-green leading-none"
                                        x-text="selectedPrice ? 'SAR ' + new Intl.NumberFormat('id-ID').format(Math.round(selectedPrice)) : 'Hubungi kami'"></p>
                                 </div>
@@ -267,17 +267,17 @@
                             {{-- Ringkasan paket terpilih --}}
                             <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3" x-show="selectedId" x-cloak>
                                 <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
+                                    <div class="w-9 h-9 rounded-lg bg-emerald-100 flex items-center justify-center text-gold-text-strong shrink-0">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 17h2"/><path d="M17 17h2"/><path d="M2 12h2l3-4h10l3 4h2"/><path d="M9 8h6"/><path d="M3 14h18"/></svg>
                                     </div>
                                     <div class="min-w-0 flex-1">
-                                        <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-700 leading-none">Paket dipilih</p>
+                                        <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-gold-text-strong leading-none">Paket dipilih</p>
                                         <p class="mt-1 text-sm font-bold text-gray-900 leading-snug break-words" x-text="selectedTitle"></p>
                                         <p class="mt-0.5 text-[11px] text-gray-500 leading-snug break-words" x-show="selectedInfo" x-cloak x-text="selectedInfo"></p>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-dashed border-emerald-200">
-                                    <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-700 leading-none">Harga</p>
+                                    <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-gold-text-strong leading-none">Harga</p>
                                     <p class="text-base font-extrabold tabular-nums tracking-tight text-dark-green leading-none"
                                        x-text="selectedPrice ? 'SAR ' + new Intl.NumberFormat('id-ID').format(Math.round(selectedPrice)) : 'Hubungi kami'"></p>
                                 </div>
@@ -286,9 +286,9 @@
 
                             <div class="pt-2">
                                 <button type="submit" :disabled="loading || !selectedId"
-                                        class="w-full flex items-center justify-center gap-2 bg-dark-green hover:bg-masjid text-white font-bold rounded-full shadow-lg shadow-dark-green/25 hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-300 py-3 px-5 text-sm disabled:opacity-60 disabled:saturate-50">
+                                        class="public-cta public-cta-gold w-full">
                                     <span x-show="!loading" class="flex items-center justify-center gap-2">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
                                         Kirim Request
                                     </span>
                                     <span x-show="loading" class="flex items-center justify-center gap-2">
@@ -298,7 +298,7 @@
                                 </button>
                             </div>
 
-                            <p class="text-xs text-gray-500 text-center leading-relaxed">Dengan mengirim, Anda menyetujui bahwa data Anda akan digunakan untuk keperluan konsultasi sesuai <a href="#" class="text-gold hover:text-amber-500">Kebijakan Privasi</a> kami.</p>
+                            <p class="text-xs text-gray-500 text-center leading-relaxed">Dengan mengirim, Anda menyetujui bahwa data Anda akan digunakan untuk keperluan konsultasi sesuai <a href="#" class="text-gold-text hover:text-gold-text-strong">Kebijakan Privasi</a> kami.</p>
                         </div>
                     </form>
                 </div>
@@ -307,8 +307,8 @@
     </section>
     @else
     <div class="text-center py-10 card-glass-gold rounded-2xl p-6">
-        <p class="text-gray-400 text-sm">Segera Hadir</p>
-        <p class="text-gray-300 text-xs mt-1">Pilihan {{ strtolower($category->itemLabel()) }} sedang dipersiapkan.</p>
+        <p class="text-gray-500 text-sm">Segera Hadir</p>
+        <p class="text-gray-500 text-xs mt-1">Pilihan {{ strtolower($category->itemLabel()) }} sedang dipersiapkan.</p>
     </div>
     @endif
 

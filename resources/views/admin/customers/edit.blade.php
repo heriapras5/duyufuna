@@ -7,10 +7,6 @@
     $statusColor = \App\Models\Customer::STATUS_COLORS;
 @endphp
 <div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
-    <a href="{{ route('admin.customers.index') }}" class="btn btn-secondary btn-sm">
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
-        Kembali
-    </a>
     <a href="{{ route('admin.customers.show', $customer) }}" class="btn btn-secondary btn-sm">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         Detail Lead
@@ -42,7 +38,7 @@
                     <div class="mt-1.5 flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-500">
                         {{ $customer->sumber ?? '-' }}
                     </div>
-                    <p class="text-xs text-gray-400 mt-1">Kategori layanan (baca saja).</p>
+                    <p class="text-xs text-gray-500 mt-1">Kategori layanan (baca saja).</p>
                 </div>
             </div>
 

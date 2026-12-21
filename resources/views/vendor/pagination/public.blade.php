@@ -1,11 +1,6 @@
 @if ($paginator->hasPages())
     <nav role="navigation" aria-label="Navigasi halaman" class="mt-8">
-        <div class="flex flex-col items-center gap-4">
-            <p class="text-xs text-gray-500 order-2 sm:order-1">
-                Menampilkan <span class="font-semibold text-gray-700">{{ $paginator->firstItem() ?? 0 }}</span>–<span class="font-semibold text-gray-700">{{ $paginator->lastItem() ?? 0 }}</span> dari <span class="font-semibold text-gray-700">{{ $paginator->total() }}</span> data
-                · Halaman <span class="font-semibold text-gray-700">{{ $paginator->currentPage() }}</span> dari <span class="font-semibold text-gray-700">{{ $paginator->lastPage() }}</span>
-            </p>
-            <ul class="order-1 sm:order-2 flex flex-wrap items-center justify-center gap-1.5">
+        <ul class="flex flex-wrap items-center justify-center gap-1.5">
                 {{-- Previous --}}
                 @if ($paginator->onFirstPage())
                     <li aria-disabled="true">
@@ -21,7 +16,7 @@
                 @foreach ($elements as $element)
                     @if (is_string($element))
                         <li aria-disabled="true" class="hidden sm:list-item">
-                            <span class="inline-flex items-center justify-center min-w-9 h-9 px-2 rounded-xl text-gray-400 text-sm select-none">{{ $element }}</span>
+                            <span class="inline-flex items-center justify-center min-w-9 h-9 px-2 rounded-xl text-gray-500 text-sm select-none">{{ $element }}</span>
                         </li>
                     @endif
 
@@ -50,11 +45,6 @@
                         <span class="inline-flex items-center justify-center min-w-9 h-9 px-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-300 text-sm font-semibold select-none" aria-hidden="true">&rsaquo;</span>
                     </li>
                 @endif
-            </ul>
-        </div>
+        </ul>
     </nav>
-@elseif ($paginator->total() > 0)
-    <p class="mt-8 text-center text-xs text-gray-500">
-        Menampilkan <span class="font-semibold text-gray-700">{{ $paginator->total() }}</span> data
-    </p>
 @endif

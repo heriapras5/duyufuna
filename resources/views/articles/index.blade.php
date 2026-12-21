@@ -47,12 +47,12 @@
             <div class="relative h-48 md:h-52 bg-gradient-to-br from-mint to-dark-green/5 overflow-hidden">
                 <div class="absolute inset-0 islamic-pattern-light"></div>
                 <div class="relative h-full flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#005C3B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="opacity-20"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="opacity-20"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                 </div>
             </div>
             @endif
             @if($article->category)
-            <span class="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 bg-gold text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm">{{ $article->category->name }}</span>
+            <span class="absolute top-3 left-3 z-10 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 truncate rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold tracking-wide text-[#1E1E1E] shadow-md ring-1 ring-[#E7D9B8] md:text-xs">{{ $article->category->name }}</span>
             @endif
             <div class="p-5 md:p-6 flex flex-col flex-1">
                 <p class="text-[11px] text-slate-500 font-medium mb-2 flex items-center gap-3">
@@ -69,7 +69,7 @@
                 @if($article->excerpt)
                 <p class="text-xs text-slate-600 mt-2 leading-relaxed line-clamp-2">{{ $article->excerpt }}</p>
                 @endif
-                <div class="mt-auto pt-4 flex items-center text-gold text-xs font-semibold gap-1 group-hover:gap-2 transition-all">
+                <div class="mt-auto pt-4 flex items-center text-gold-text text-xs font-semibold gap-1 group-hover:gap-2 transition-all">
                     Baca Selengkapnya
                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                 </div>
@@ -80,7 +80,7 @@
     <div class="mt-10">{{ $articles->links('vendor.pagination.public') }}</div>
     @else
     <div class="text-center py-20 card-glass-gold rounded-2xl p-8">
-        <p class="text-gray-400 text-sm">Belum ada artikel tersedia.</p>
+        <p class="text-gray-500 text-sm">Belum ada artikel tersedia.</p>
     </div>
     @endif
 </div>

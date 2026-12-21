@@ -5,7 +5,7 @@
 <x-admin.search route="admin.users.index">
     <x-slot:actions>
         @if(auth()->user()->isSuperAdmin())
-        <x-admin.add-button route="admin.users.create" label="Tambah Data" />
+        <x-admin.add-button route="admin.users.create" label="Tambah" />
         @endif
     </x-slot:actions>
 </x-admin.search>
@@ -31,7 +31,7 @@
             @if($u->isSuperAdmin())
             <x-admin.badge color="gold">Super Admin</x-admin.badge>
             @else
-            <x-admin.badge color="green">Admin</x-admin.badge>
+            <x-admin.badge color="ink">Admin</x-admin.badge>
             @endif
         </x-admin.td>
         <x-admin.td class="text-right">

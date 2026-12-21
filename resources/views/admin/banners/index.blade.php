@@ -4,7 +4,7 @@
 @section('content')
 <x-admin.search route="admin.banners.index">
     <x-slot:actions>
-        <x-admin.add-button route="admin.banners.create" label="Tambah Data" />
+        <x-admin.add-button route="admin.banners.create" label="Tambah" />
     </x-slot:actions>
 </x-admin.search>
 

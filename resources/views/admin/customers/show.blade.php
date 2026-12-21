@@ -17,7 +17,7 @@
         'baru' => 'bg-amber-400',
         'dihubungi' => 'bg-sky-400',
         'pelanggan' => 'bg-emerald-400',
-        'konversi' => 'bg-[#065f46]',
+        'konversi' => 'bg-[#8C5F09]',
         'batal' => 'bg-red-400',
     ];
     $totalKonsultasi = (int) $customer->counts + 1;
@@ -56,11 +56,11 @@
                 </span>
                 @endif
                 <span class="inline-flex items-center gap-1.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                     {{ $totalKonsultasi }}x konsultasi
                 </span>
                 <span class="inline-flex items-center gap-1.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
                     {{ $customer->created_at->format('d/m/Y H:i') }}
                 </span>
             </div>
@@ -76,7 +76,7 @@
         <x-admin.card title="Data Kontak">
             <div class="space-y-5">
                 <div>
-                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-400">No WhatsApp</dt>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">No WhatsApp</dt>
                     <dd class="mt-1">
                         <a href="{{ $telUrl }}" class="text-sm text-dark-green font-semibold tabular-nums hover:underline inline-flex items-center gap-1.5">
                             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
@@ -85,23 +85,23 @@
                     </dd>
                 </div>
                 <div>
-                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Sumber</dt>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Sumber</dt>
                     <dd class="mt-1 text-sm text-gray-700">{{ $customer->sumber ?? '-' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Tanggal Rekam</dt>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Tanggal Rekam</dt>
                     <dd class="mt-1 text-sm text-gray-700 tabular-nums">{{ $customer->created_at->format('d/m/Y H:i') }}</dd>
                 </div>
                 <div>
-                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Total Konsultasi</dt>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Total Konsultasi</dt>
                     <dd class="mt-1 text-sm text-gray-700 tabular-nums">{{ $totalKonsultasi }}x
                         @if($customer->counts > 0)
-                        <span class="text-xs text-gray-400">({{ $customer->counts }}x pengulangan)</span>
+                        <span class="text-xs text-gray-500">({{ $customer->counts }}x pengulangan)</span>
                         @endif
                     </dd>
                 </div>
                 <div>
-                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Alamat</dt>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Alamat</dt>
                     <dd class="mt-1 text-sm text-gray-700 leading-relaxed">{{ $customer->alamat ?? '-' }}</dd>
                 </div>
             </div>
@@ -142,10 +142,10 @@
                             <span class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium {{ $statusColor[$history->status] ?? 'text-gray-600 bg-gray-100 border-gray-200' }}">
                                 {{ $statusList[$history->status] ?? ucfirst($history->status) }}
                             </span>
-                            <span class="ml-auto whitespace-nowrap text-xs text-gray-400 tabular-nums">
+                            <span class="ml-auto whitespace-nowrap text-xs text-gray-500 tabular-nums">
                                 {{ $history->created_at->format('d M Y H:i') }}
                                 @if($history->user)
-                                <span class="text-gray-400">· oleh <span class="font-medium text-gray-600">{{ $history->user->name }}</span></span>
+                                <span class="text-gray-500">· oleh <span class="font-medium text-gray-600">{{ $history->user->name }}</span></span>
                                 @endif
                             </span>
                         </div>
@@ -159,7 +159,7 @@
                     <div class="w-14 h-14 rounded-2xl bg-gray-50 flex items-center justify-center mx-auto mb-3">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                     </div>
-                    <p class="text-sm text-gray-400">Belum ada riwayat perubahan status.</p>
+                    <p class="text-sm text-gray-500">Belum ada riwayat perubahan status.</p>
                 </div>
                 @endforelse
             </div>
@@ -211,7 +211,7 @@
             + '<div class="pb-1 min-w-0 flex-1">'
             + '<div class="flex items-center gap-2">'
             + '<span class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium ' + (meta.colors[statusKey] || 'text-gray-600 bg-gray-100 border-gray-200') + '">' + (meta.list[statusKey] || statusKey) + '</span>'
-            + '<span class="ml-auto whitespace-nowrap text-xs text-gray-400 tabular-nums">' + waktu + ' <span class="text-gray-400">· oleh <span class="font-medium text-gray-600">' + meta.adminName + '</span></span></span>'
+            + '<span class="ml-auto whitespace-nowrap text-xs text-gray-500 tabular-nums">' + waktu + ' <span class="text-gray-500">· oleh <span class="font-medium text-gray-600">' + meta.adminName + '</span></span></span>'
             + '</div>'
             + (catatan ? '<p class="mt-2 text-sm text-gray-600 bg-gray-50 rounded-lg border border-gray-100 px-3.5 py-2.5 leading-relaxed">' + escapeHtml(catatan) + '</p>' : '')
             + '</div>';

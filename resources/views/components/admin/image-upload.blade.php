@@ -22,7 +22,7 @@
         Upload Gambar
     </button>
     @if($hint)
-    <p class="text-xs text-gray-400 mt-1">{{ $hint }}</p>
+    <p class="text-xs text-gray-500 mt-1">{{ $hint }}</p>
     @endif
     <input type="file" name="{{ $name }}" accept="image/*" x-ref="imgInput"
            @if($required)required @endif

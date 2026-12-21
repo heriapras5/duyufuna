@@ -28,16 +28,16 @@
     <div class="flex-1 flex flex-col p-3.5 md:p-4">
         <h3 class="text-sm md:text-base font-bold text-gray-900 leading-snug line-clamp-2 group-hover:text-dark-green transition-colors">{{ $service->title }}</h3>
         @if($cardDesc)
-        <p class="mt-1.5 text-xs md:text-[13px] text-gray-600 leading-relaxed line-clamp-2">{{ $cardDesc }}</p>
+        <p class="mt-1.5 text-[13px] sm:text-sm text-gray-600 leading-relaxed line-clamp-2">{{ $cardDesc }}</p>
         @endif
 
         @if($items->isNotEmpty())
         <div class="mt-2.5 pt-2.5 border-t border-gray-100 border-dashed">
-            <p class="text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-gold leading-none">Pilihan {{ $service->category?->itemLabel() ?? 'Produk' }}</p>
+            <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-gold-text leading-none">Pilihan {{ $service->category?->itemLabel() ?? 'Produk' }}</p>
             <ul class="mt-1.5 space-y-1">
                 @foreach($items as $item)
-                <li class="flex items-start gap-1.5 text-xs md:text-[13px] text-gray-600 leading-snug">
-                    <span class="text-emerald-600 leading-snug shrink-0">•</span>
+                <li class="flex items-start gap-1.5 text-[13px] sm:text-sm text-gray-600 leading-snug">
+                    <span class="text-gold-text leading-snug shrink-0">•</span>
                     <span class="line-clamp-1">{{ $item->title }}</span>
                 </li>
                 @endforeach
@@ -46,7 +46,7 @@
         @endif
 
         <div class="mt-auto pt-3">
-            <span class="inline-flex h-9 items-center justify-center gap-1.5 w-full rounded-xl bg-white border border-slate-200 px-3 text-xs md:text-[13px] font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:bg-slate-50 group-hover:shadow-md">
+            <span class="inline-flex h-9 items-center justify-center gap-1.5 w-full rounded-xl bg-white border border-slate-200 px-3 text-[13px] sm:text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:bg-slate-50 group-hover:shadow-md">
                 Lihat Daftar
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
             </span>

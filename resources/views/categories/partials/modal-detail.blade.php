@@ -25,10 +25,10 @@
             <div class="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5"
                  x-show="$store.modal.detail.unit_price" x-cloak>
                 <div class="min-w-0">
-                    <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-700/70 leading-none">Harga</p>
+                    <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-gold-text leading-none">Harga</p>
                     <p class="mt-1.5 text-lg font-extrabold tabular-nums tracking-tight text-dark-green leading-none">
                         <span x-text="($store.modal.detail.currency || 'SAR') + ' ' + new Intl.NumberFormat('id-ID').format($store.modal.detail.unit_price)"></span>
-                        @if(isset($unitSuffix))<span class="text-xs font-medium text-gray-400"> {{ $unitSuffix }}</span>@endif
+                        @if(isset($unitSuffix))<span class="text-xs font-medium text-gray-500"> {{ $unitSuffix }}</span>@endif
                     </p>
                 </div>
             </div>
@@ -39,7 +39,7 @@
         {{-- CTA --}}
         <div class="shrink-0 px-5 md:px-6 pt-2 pb-5 md:pb-6">
             <button type="button" @click="$store.modal.gotoConsult()"
-                    class="w-full inline-flex items-center justify-center gap-2 bg-dark-green hover:bg-masjid text-white font-semibold rounded-full shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-200 py-3 px-6 text-sm">
+                    class="public-cta public-cta-gold w-full">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
                 Hubungi
             </button>

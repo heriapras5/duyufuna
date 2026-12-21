@@ -43,15 +43,15 @@
                 <p class="mt-1.5 text-xs text-gray-500 leading-relaxed line-clamp-2">{{ $item->info }}</p>
                 @endif
                 @if($item->price_per_night !== null)
-                <p class="mt-2 text-sm font-bold text-emerald-600">SAR {{ number_format((float) $item->price_per_night, 0, ',', '.') }}</p>
+                <p class="mt-2 text-sm font-bold text-gold-text">SAR {{ number_format((float) $item->price_per_night, 0, ',', '.') }}</p>
                 @endif
                 <div class="mt-4 pt-4 border-t border-gray-50 flex items-center justify-end gap-1">
                     <a href="{{ route('admin.services.items.edit', $item) }}" title="Edit"
-                       class="p-2 rounded-lg hover:bg-emerald-50 text-gray-400 hover:text-emerald-600 transition">
+                       class="p-2 rounded-lg hover:bg-emerald-50 text-gray-500 hover:text-gold-text-strong transition">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                     </a>
                     <button type="button" onclick="confirmDelete('{{ route('admin.services.items.destroy', $item) }}')" title="Hapus"
-                            class="p-2 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition">
+                            class="p-2 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-500 transition">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                     </button>
                 </div>
@@ -63,7 +63,7 @@
     <x-admin.card>
         <div class="text-center py-8">
             <p class="text-sm font-semibold text-gray-500">Belum ada {{ Str::lower($category->item_label ?? 'item') }}</p>
-            <p class="text-xs text-gray-400 mt-1">Klik tombol <span class="font-semibold">Tambah {{ $category->item_label ?? 'Item' }}</span> di pojok kanan atas untuk menambahkan yang pertama.</p>
+            <p class="text-xs text-gray-500 mt-1">Klik tombol <span class="font-semibold">Tambah {{ $category->item_label ?? 'Item' }}</span> di pojok kanan atas untuk menambahkan yang pertama.</p>
         </div>
     </x-admin.card>
     @endif

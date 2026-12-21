@@ -24,7 +24,7 @@
                 @endif
                 <div>
                     <p class="font-medium text-gray-900 text-sm">{{ $n->title }}</p>
-                    @if($n->body)<p class="text-xs text-gray-400 line-clamp-1 mt-0.5">{{ $n->body }}</p>@endif
+                    @if($n->body)<p class="text-xs text-gray-500 line-clamp-1 mt-0.5">{{ $n->body }}</p>@endif
                 </div>
             </div>
         </x-admin.td>

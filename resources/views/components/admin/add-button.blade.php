@@ -1,6 +1,6 @@
 @props([
     'route' => null,
-    'label' => 'Tambah Data',
+    'label' => 'Tambah',
 ])
 
 <a href="{{ $route ? route($route) : '#' }}" class="btn btn-primary">

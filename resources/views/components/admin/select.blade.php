@@ -28,5 +28,5 @@
         @endforeach
     </select>
     @error($name)<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-    @if($help)<p class="text-xs text-gray-400 mt-1">{{ $help }}</p>@endif
+    @if($help)<p class="text-xs text-gray-500 mt-1">{{ $help }}</p>@endif
 </div>

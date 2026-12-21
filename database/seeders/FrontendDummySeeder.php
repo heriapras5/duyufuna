@@ -170,7 +170,7 @@ class FrontendDummySeeder extends Seeder
             . '&license_type=commercial&page_size=5&size=medium';
 
         $ctx = stream_context_create([
-            'http' => ['timeout' => 20, 'header' => "User-Agent: DUYUFUNA/1.0\r\nAccept: application/json\r\n"],
+            'http' => ['timeout' => 20, 'header' => "User-Agent: Zafar Group/1.0\r\nAccept: application/json\r\n"],
             'ssl' => ['verify_peer' => false, 'verify_peer_name' => false],
         ]);
 
@@ -379,7 +379,7 @@ class FrontendDummySeeder extends Seeder
     protected function seedTestimonials(): void
     {
         $list = [
-            ['name' => 'Ibu Asih', 'review' => 'Terima kasih DUYUFUNA, semua diurus rapi mulai visa, hotel, sampai transportasi. Ibadah kami jadi tenang.', 'rating' => 5],
+            ['name' => 'Ibu Asih', 'review' => 'Terima kasih Zafar Group, semua diurus rapi mulai visa, hotel, sampai transportasi. Ibadah kami jadi tenang.', 'rating' => 5],
             ['name' => 'Bp. Dwi Cahyono', 'review' => 'Handling dan catering-nya top, petugas ramah. Sangat direkomendasikan untuk keluarga.', 'rating' => 4],
         ];
         foreach ($list as $t) {

@@ -31,7 +31,7 @@
     <div class="flex-1 flex flex-col p-3.5 md:p-4">
         <h3 class="text-sm md:text-base font-bold text-gray-900 leading-snug line-clamp-2 group-hover:text-dark-green transition-colors">{{ $service->title }}</h3>
         @if($desc)
-        <p class="mt-1.5 text-xs md:text-[13px] text-gray-500 leading-relaxed line-clamp-2">{{ $desc }}</p>
+        <p class="mt-1.5 text-[13px] sm:text-sm text-gray-500 leading-relaxed line-clamp-2">{{ $desc }}</p>
         @endif
 
         @if($recs->isNotEmpty() && !($category && $category->isHotel()))
@@ -41,11 +41,11 @@
                 : ('Pilihan ' . ($category ? $category->itemLabel() : 'Item'));
         @endphp
         <div class="mt-2.5 pt-2.5 border-t border-gray-100 border-dashed">
-            <p class="text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-gold leading-none">{{ $recLabel }}</p>
+            <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-gold-text leading-none">{{ $recLabel }}</p>
             <ul class="mt-1.5 space-y-1">
                 @foreach($recs as $hotel)
-                <li class="flex items-start gap-1.5 text-xs md:text-[13px] text-gray-600 leading-snug">
-                    <span class="text-emerald-600 leading-snug shrink-0">•</span>
+                <li class="flex items-start gap-1.5 text-[13px] sm:text-sm text-gray-600 leading-snug">
+                    <span class="text-gold-text leading-snug shrink-0">•</span>
                     <span class="line-clamp-1">{{ $hotel->title }}</span>
                 </li>
                 @endforeach

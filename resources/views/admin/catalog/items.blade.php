@@ -45,7 +45,7 @@
             <h3 class="mt-2 font-bold text-gray-900 text-base">{{ $item->title }}</h3>
             @if($startPrice !== null)
             <p class="mt-1.5 text-[11px] text-gray-500 leading-none">Mulai</p>
-            <p class="mt-1 text-lg font-extrabold text-slate-900 leading-none">${{ number_format($startPrice, 2) }} <span class="text-[11px] font-medium text-gray-400">/ Pax</span></p>
+            <p class="mt-1 text-lg font-extrabold text-slate-900 leading-none">${{ number_format($startPrice, 2) }} <span class="text-[11px] font-medium text-gray-500">/ Pax</span></p>
             @endif
         </div>
 
@@ -59,12 +59,12 @@
                 <ul class="space-y-1">
                     @foreach(array_slice($item->benefitList(), 0, 3) as $b)
                     <li class="flex items-start gap-1.5 text-xs text-gray-600 leading-snug">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 shrink-0 text-emerald-600"><path d="M20 6 9 17l-5-5"/></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 shrink-0 text-gold-text"><path d="M20 6 9 17l-5-5"/></svg>
                         <span class="line-clamp-1">{{ $b }}</span>
                     </li>
                     @endforeach
                     @if(count($item->benefitList()) > 3)
-                    <li class="text-[11px] text-gray-400">+{{ count($item->benefitList()) - 3 }} lainnya</li>
+                    <li class="text-[11px] text-gray-500">+{{ count($item->benefitList()) - 3 }} lainnya</li>
                     @endif
                 </ul>
             </div>
@@ -76,8 +76,8 @@
                     <ul class="divide-y divide-emerald-100/70 px-3 py-1">
                         @foreach($tiersSorted as $t)
                         <li class="flex items-center justify-between py-1.5 text-xs tabular-nums">
-                            <span class="text-gray-500">{{ $t['min'] }}–{{ $t['max'] }} Pax</span>
-                            <span class="font-bold text-dark-green">${{ number_format($t['price'], 2) }}<span class="font-medium text-slate-400">/Pax</span></span>
+                            <span class="text-gray-500">{{ $t['min'] }} sampai {{ $t['max'] }} Pax</span>
+                            <span class="font-bold text-dark-green">${{ number_format($t['price'], 2) }}<span class="font-medium text-slate-500">/Pax</span></span>
                         </li>
                         @endforeach
                     </ul>
@@ -86,11 +86,11 @@
             @endif
             <div class="mt-4 pt-4 border-t border-gray-50 flex items-center justify-end gap-1">
                 <a href="{{ route('admin.catalog.items.edit', $item) }}" title="Edit"
-                   class="p-2 rounded-lg hover:bg-emerald-50 text-gray-400 hover:text-emerald-600 transition">
+                   class="p-2 rounded-lg hover:bg-emerald-50 text-gray-500 hover:text-gold-text-strong transition">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
                 </a>
                 <button type="button" onclick="confirmDelete('{{ route('admin.catalog.items.destroy', $item) }}')" title="Hapus"
-                        class="p-2 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition">
+                        class="p-2 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-500 transition">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                 </button>
             </div>
@@ -111,20 +111,20 @@
             <div class="flex items-center justify-between gap-2">
                 <h3 class="font-bold text-gray-900 text-base truncate">{{ $item->title }}</h3>
                 @if($item->star)
-                <span class="shrink-0 inline-flex items-center gap-0.5 text-xs font-semibold text-amber-600 bg-amber-50 rounded-full px-2 py-0.5">
+                <span class="shrink-0 inline-flex items-center gap-0.5 text-xs font-semibold text-amber-700 bg-amber-50 rounded-full px-2 py-0.5">
                     <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                     {{ $item->star }}
                 </span>
                 @endif
             </div>
             @if($category->isHotel() && $item->price_per_night !== null)
-            <p class="mt-1 text-xs font-semibold text-emerald-600">{{ $item->priceLabel() }} <span class="font-normal text-gray-400">/ malam</span></p>
+            <p class="mt-1 text-xs font-semibold text-gold-text">{{ $item->priceLabel() }} <span class="font-normal text-gray-500">/ malam</span></p>
             @elseif($category->slug === 'visa' && $item->price_per_night !== null)
-            <p class="mt-1 text-xs font-semibold text-emerald-600">{{ $item->priceLabelUSD() }}</p>
+            <p class="mt-1 text-xs font-semibold text-gold-text">{{ $item->priceLabelUSD() }}</p>
             @elseif($category->slug === 'jastip-viral' && $item->price_per_night !== null)
-            <p class="mt-1 text-xs font-semibold text-emerald-600">SAR {{ number_format((float) $item->price_per_night, 0, ',', '.') }}</p>
+            <p class="mt-1 text-xs font-semibold text-gold-text">SAR {{ number_format((float) $item->price_per_night, 0, ',', '.') }}</p>
             @elseif($category->slug === 'catering' && $item->price_per_night !== null)
-            <p class="mt-1 text-xs font-semibold text-emerald-600">SAR {{ number_format((float) $item->price_per_night, 0, ',', '.') }} <span class="font-normal text-gray-400">/pax</span></p>
+            <p class="mt-1 text-xs font-semibold text-gold-text">SAR {{ number_format((float) $item->price_per_night, 0, ',', '.') }} <span class="font-normal text-gray-500">/pax</span></p>
             @endif
             @if($item->description && !$category->isHandling())
             <div class="mt-1.5 pt-1.5 border-t border-gray-100 border-dashed">
@@ -133,11 +133,11 @@
             @endif
             <div class="mt-4 pt-4 border-t border-gray-50 flex items-center justify-end gap-1">
                 <a href="{{ route('admin.catalog.items.edit', $item) }}" title="Edit"
-                   class="p-2 rounded-lg hover:bg-emerald-50 text-gray-400 hover:text-emerald-600 transition">
+                   class="p-2 rounded-lg hover:bg-emerald-50 text-gray-500 hover:text-gold-text-strong transition">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
                 </a>
                 <button type="button" onclick="confirmDelete('{{ route('admin.catalog.items.destroy', $item) }}')" title="Hapus"
-                        class="p-2 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition">
+                        class="p-2 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-500 transition">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                 </button>
             </div>
@@ -150,7 +150,7 @@
 <x-admin.card>
     <div class="text-center py-8">
         <p class="text-sm font-semibold text-gray-500">Belum ada {{ Str::lower($category->itemLabel()) }}</p>
-        <p class="text-xs text-gray-400 mt-1">Klik tombol <span class="font-semibold">Tambah {{ $category->itemLabel() }}</span> di pojok kanan atas untuk menambahkan yang pertama.</p>
+        <p class="text-xs text-gray-500 mt-1">Klik tombol <span class="font-semibold">Tambah {{ $category->itemLabel() }}</span> di pojok kanan atas untuk menambahkan yang pertama.</p>
     </div>
 </x-admin.card>
 @endif

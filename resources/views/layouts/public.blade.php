@@ -116,13 +116,16 @@
     ], fn($v) => !empty($v) && $v !== null), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
     </script>
     @endif
-    @php $iconUrl = ($globalSetting && $globalSetting->favicon)
-        ? Storage::url($globalSetting->favicon)
-        : (($globalSetting && $globalSetting->logo) ? Storage::url($globalSetting->logo) : asset('favicon.ico')); @endphp
+    @php
+        $iconVersion = ($globalSetting && $globalSetting->updated_at) ? '?v=' . $globalSetting->updated_at->timestamp : '';
+        $iconUrl = ($globalSetting && $globalSetting->favicon)
+            ? Storage::url($globalSetting->favicon) . $iconVersion
+            : (($globalSetting && $globalSetting->logo) ? Storage::url($globalSetting->logo) . $iconVersion : asset('favicon.ico') . $iconVersion);
+    @endphp
     <link rel="icon" type="image/png" sizes="128x128" href="{{ $iconUrl }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ $iconUrl }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ $iconUrl }}">
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ $iconUrl }}" sizes="any">
     @if($globalSetting && $globalSetting->logo)
     <link rel="preload" as="image" href="{{ Storage::url($globalSetting->logo) }}">
     @endif
@@ -141,39 +144,40 @@
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $globalSetting->google_tag_manager_id }}"
         height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     @endif
-    <header data-scroll-header class="app-header fixed top-0 left-0 right-0 z-40 bg-dark-green transition-all duration-500 gold-border-bottom">
+    <header data-scroll-header class="app-header fixed top-0 left-0 right-0 z-40 bg-white transition-all duration-500 gold-border-bottom">
         <div class="flex items-center max-w-7xl mx-auto px-4 md:px-6 lg:px-8 h-14 md:h-16">
-            <a href="{{ route('home') }}" class="flex items-center gap-3 group">
+            <a href="{{ route('home') }}" class="flex items-center gap-2 group">
                 @if($globalSetting && $globalSetting->logo)
-                <div class="w-11 h-11 md:w-12 md:h-12 rounded-lg bg-white/10 p-1 flex items-center justify-center shrink-0 transition-colors duration-300 group-hover:bg-white/15">
-                    <img src="{{ Storage::url($globalSetting->logo) }}" alt="{{ $globalSetting->website_name ?? 'Logo' }}" width="48" height="48" fetchpriority="high" class="w-full h-full object-contain transition-all duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_10px_rgba(245,215,110,0.55)] group-hover:brightness-110">
+                <div class="w-11 h-11 md:w-[52px] md:h-[52px] rounded-full shrink-0">
+                    <img src="{{ Storage::url($globalSetting->logo) }}" alt="{{ $globalSetting->website_name ?? 'Logo' }}" width="52" height="52" fetchpriority="high" class="w-full h-full object-contain rounded-full logo-3d">
                 </div>
                 @else
-                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-gold to-amber-500 flex items-center justify-center shadow-lg shadow-gold/20">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <div class="w-11 h-11 md:w-[52px] md:h-[52px] rounded-full bg-[#1E1E1E] flex items-center justify-center shadow-lg shadow-black/10">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 2L2 7l10 5 10-5-10-5z"/>
                         <path d="M2 17l10 5 10-5"/>
                         <path d="M2 12l10 5 10-5"/>
-                        <path d="M12 2v20" stroke="#F5D76E" stroke-width="2.5"/>
+                        <path d="M12 2v20" stroke="#F5A623" stroke-width="2.5"/>
                     </svg>
                 </div>
                 @endif
                 <div>
-                    <h1 class="text-sm md:text-base font-bold text-white tracking-wide leading-none drop-shadow-sm">{{ $globalSetting->website_name ?? 'DUYUFUNA' }}</h1>
-                    <p class="text-[9px] md:text-[11px] font-semibold text-gold-light leading-tight mt-1 tracking-widest uppercase drop-shadow-sm">{{ $globalSetting->tagline ?? 'MELAYANI TAMU ALLAH, SEPENUH HATI' }}</p>
+                    <h1 class="font-sans font-bold text-sm tracking-[0.01em] text-[#141414] leading-tight">{{ $globalSetting->website_name ?? 'Zafar Group' }}</h1>
+                    <p title="{{ $globalSetting->tagline ?? 'MELAYANI TAMU ALLAH, SEPENUH HATI' }}" class="text-[9px] md:text-[10px] font-semibold text-[#6E4A06] tracking-[0.06em] uppercase leading-none mt-1 max-w-[240px] whitespace-nowrap overflow-hidden text-ellipsis">{{ $globalSetting->tagline ?? 'MELAYANI TAMU ALLAH, SEPENUH HATI' }}</p>
                 </div>
             </a>
             <div class="ml-auto flex items-center gap-2 md:gap-3">
-            <nav class="hidden md:flex items-center gap-0.5 text-sm font-medium">
-                <a href="{{ route('home') }}" class="px-3 py-2 rounded-lg transition-all {{ request()->routeIs('home') ? 'text-gold-light bg-white/10' : 'text-white/80 hover:text-white hover:bg-white/10' }}">Beranda</a>
-                <a href="{{ route('pages.tentang') }}" class="px-3 py-2 rounded-lg transition-all {{ request()->routeIs('pages.tentang') ? 'text-gold-light bg-white/10' : 'text-white/80 hover:text-white hover:bg-white/10' }}">Tentang Kami</a>
-                <a href="{{ route('articles.index') }}" class="px-3 py-2 rounded-lg transition-all {{ request()->routeIs('articles.*') ? 'text-gold-light bg-white/10' : 'text-white/80 hover:text-white hover:bg-white/10' }}">Artikel</a>
-                <a href="{{ route('pages.galeri') }}" class="px-3 py-2 rounded-lg transition-all {{ request()->routeIs('pages.galeri') ? 'text-gold-light bg-white/10' : 'text-white/80 hover:text-white hover:bg-white/10' }}">Galeri Layanan</a>
-                <a href="{{ route('pages.testimoni') }}" class="px-3 py-2 rounded-lg transition-all {{ request()->routeIs('pages.testimoni') ? 'text-gold-light bg-white/10' : 'text-white/80 hover:text-white hover:bg-white/10' }}">Testimoni</a>
-                <a href="{{ route('pages.faq') }}" class="px-3 py-2 rounded-lg transition-all {{ request()->routeIs('pages.faq') ? 'text-gold-light bg-white/10' : 'text-white/80 hover:text-white hover:bg-white/10' }}">FAQ</a>
+            <nav class="hidden md:flex items-center gap-0 text-sm font-semibold">
+                <a href="{{ route('home') }}" class="nav-link px-2 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('home') ? 'is-active text-[#6E4A06]' : 'text-[#141414]' }}">Beranda</a>
+                <a href="{{ route('pages.tentang') }}" class="nav-link px-2 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('pages.tentang') ? 'is-active text-[#6E4A06]' : 'text-[#141414]' }}">Tentang Kami</a>
+                <a href="{{ route('articles.index') }}" class="nav-link px-2 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('articles.*') ? 'is-active text-[#6E4A06]' : 'text-[#141414]' }}">Artikel</a>
+                <a href="{{ route('pages.galeri') }}" class="nav-link px-2 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('pages.galeri') ? 'is-active text-[#6E4A06]' : 'text-[#141414]' }}">Galeri Layanan</a>
+                <a href="{{ route('pages.testimoni') }}" class="nav-link px-2 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('pages.testimoni') ? 'is-active text-[#6E4A06]' : 'text-[#141414]' }}">Testimoni</a>
+                <a href="{{ route('pages.faq') }}" class="nav-link px-2 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('pages.faq') ? 'is-active text-[#6E4A06]' : 'text-[#141414]' }}">FAQ</a>
+                <a href="{{ route('pages.kontak') }}" class="nav-link px-2 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('pages.kontak') ? 'is-active text-[#6E4A06]' : 'text-[#141414]' }}">Kontak</a>
             </nav>
             <div class="flex items-center gap-2">
-                <button data-drawer-toggle class="md:hidden w-10 h-10 rounded-xl flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-all">
+                <button data-drawer-toggle class="md:hidden w-10 h-10 rounded-xl flex items-center justify-center text-[#141414] hover:text-[#6E4A06] hover:bg-[#FFF6E0] transition-all">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                 </button>
             </div>
@@ -183,44 +187,49 @@
 
     <div class="mobile-drawer-overlay"></div>
     <nav class="mobile-drawer">
-        <div class="p-6 border-b border-white/10">
+        <div class="px-4 py-5 border-b border-[#F5A623]/50">
             @if($globalSetting && $globalSetting->logo)
             <div class="flex justify-center">
-                <div class="w-16 h-16 rounded-xl bg-white/10 p-1 flex items-center justify-center transition-colors duration-300 hover:bg-white/20">
-                    <img src="{{ Storage::url($globalSetting->logo) }}" alt="Logo" width="48" height="48" loading="lazy" class="w-full h-full object-contain transition-all duration-300 hover:scale-105 hover:drop-shadow-[0_0_8px_rgba(201,162,39,0.45)] hover:brightness-110">
+                <div class="w-16 h-16 rounded-full shrink-0">
+                    <img src="{{ Storage::url($globalSetting->logo) }}" alt="Logo" width="48" height="48" loading="lazy" class="w-full h-full object-contain rounded-full logo-3d">
                 </div>
             </div>
             @endif
-            <p class="text-[10px] text-gold-light text-center mt-2 font-semibold tracking-widest uppercase">{{ $globalSetting->tagline ?? 'MELAYANI TAMU ALLAH, SEPENUH HATI' }}</p>
+            <h1 class="mt-2 text-center font-sans text-[15px] font-bold text-[#141414] leading-tight">{{ $globalSetting->website_name ?? 'Zafar Group' }}</h1>
+            <p title="{{ $globalSetting->tagline ?? 'MELAYANI TAMU ALLAH, SEPENUH HATI' }}" class="mt-0.5 text-center text-[10px] font-semibold text-[#6E4A06] tracking-[0.04em] uppercase leading-none whitespace-nowrap overflow-hidden text-ellipsis">{{ $globalSetting->tagline ?? 'MELAYANI TAMU ALLAH, SEPENUH HATI' }}</p>
         </div>
         <div class="flex-1 p-4 space-y-1">
-            <a href="{{ route('home') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium {{ request()->routeIs('home') ? 'bg-white/15 text-gold-light' : 'text-white/75 hover:text-white hover:bg-white/10' }} transition-all">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <a href="{{ route('home') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('home') ? 'bg-[#FFF6E0] text-[#6E4A06]' : 'text-[#141414] hover:text-[#6E4A06] hover:bg-[#FFF6E0]' }} transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                 Beranda
             </a>
-            <a href="{{ route('pages.tentang') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium {{ request()->routeIs('pages.tentang') ? 'bg-white/15 text-gold-light' : 'text-white/75 hover:text-white hover:bg-white/10' }} transition-all">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <a href="{{ route('pages.tentang') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('pages.tentang') ? 'bg-[#FFF6E0] text-[#6E4A06]' : 'text-[#141414] hover:text-[#6E4A06] hover:bg-[#FFF6E0]' }} transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 Tentang Kami
             </a>
-            <a href="{{ route('articles.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium {{ request()->routeIs('articles.*') ? 'bg-white/15 text-gold-light' : 'text-white/75 hover:text-white hover:bg-white/10' }} transition-all">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <a href="{{ route('articles.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('articles.*') ? 'bg-[#FFF6E0] text-[#6E4A06]' : 'text-[#141414] hover:text-[#6E4A06] hover:bg-[#FFF6E0]' }} transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                 Artikel
             </a>
-            <a href="{{ route('pages.galeri') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium {{ request()->routeIs('pages.galeri') ? 'bg-white/15 text-gold-light' : 'text-white/75 hover:text-white hover:bg-white/10' }} transition-all">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <a href="{{ route('pages.galeri') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('pages.galeri') ? 'bg-[#FFF6E0] text-[#6E4A06]' : 'text-[#141414] hover:text-[#6E4A06] hover:bg-[#FFF6E0]' }} transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                 Galeri Layanan
             </a>
-            <a href="{{ route('pages.testimoni') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium {{ request()->routeIs('pages.testimoni') ? 'bg-white/15 text-gold-light' : 'text-white/75 hover:text-white hover:bg-white/10' }} transition-all">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <a href="{{ route('pages.testimoni') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('pages.testimoni') ? 'bg-[#FFF6E0] text-[#6E4A06]' : 'text-[#141414] hover:text-[#6E4A06] hover:bg-[#FFF6E0]' }} transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                 Testimoni
             </a>
-            <a href="{{ route('pages.faq') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium {{ request()->routeIs('pages.faq') ? 'bg-white/15 text-gold-light' : 'text-white/75 hover:text-white hover:bg-white/10' }} transition-all">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg>
+            <a href="{{ route('pages.faq') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('pages.faq') ? 'bg-[#FFF6E0] text-[#6E4A06]' : 'text-[#141414] hover:text-[#6E4A06] hover:bg-[#FFF6E0]' }} transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg>
                 FAQ
             </a>
+            <a href="{{ route('pages.kontak') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('pages.kontak') ? 'bg-[#FFF6E0] text-[#6E4A06]' : 'text-[#141414] hover:text-[#6E4A06] hover:bg-[#FFF6E0]' }} transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+                Kontak
+            </a>
         </div>
-        <div class="p-4 border-t border-white/10">
-            <p class="text-[10px] text-white/50 text-center">&copy; {{ date('Y') }} {{ $globalSetting->website_name ?? 'DUYUFUNA' }}</p>
+        <div class="p-4 border-t border-[#F5A623]/50">
+            <p class="text-[11px] text-[#141414] text-center">&copy; {{ date('Y') }} {{ $globalSetting->website_name ?? 'Zafar Group' }}</p>
         </div>
     </nav>
 
@@ -230,7 +239,7 @@
     @hasSection('hero_full')
         @yield('hero_full')
     @else
-    <div class="relative aspect-[16/9] sm:aspect-auto sm:min-h-[280px] md:min-h-[340px] lg:min-h-[480px] w-full overflow-hidden bg-masjid islamic-pattern gold-border-bottom">
+    <div class="relative aspect-[16/9] sm:aspect-auto sm:min-h-[280px] md:min-h-[340px] lg:min-h-[480px] w-full overflow-hidden bg-masjid gold-border-bottom">
         @hasSection('hero_background')
             @yield('hero_background')
         @else

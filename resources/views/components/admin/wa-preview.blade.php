@@ -20,7 +20,7 @@
         'tanggal' => now()->format('d-m-Y H:i'),
     ], $sample);
     $targetNumber = $number ?: ($globalSetting?->whatsapp ?: '6281293679502');
-    $waName = $globalSetting?->website_name ?: 'DUYUFUNA';
+    $waName = $globalSetting?->website_name ?: 'Zafar Group';
 @endphp
 
 <div class="wa-preview mt-3" data-input="{{ $name }}" data-sample='@json($sampleData)' @if($titleSource) data-title-source="{{ $titleSource }}" @endif @if($titlePrefix) data-title-prefix="{{ $titlePrefix }}" @endif>
@@ -48,13 +48,13 @@
     </div>
 
     <div class="mt-2 flex items-center justify-between gap-2">
-        <p class="text-[11px] text-gray-400">Dikirim ke: <span class="font-mono font-medium text-gray-600">{{ $targetNumber }}</span></p>
-        <button type="button" class="text-xs text-emerald-600 hover:text-emerald-700 font-medium wa-preview-refresh shrink-0">Muat Ulang</button>
+        <p class="text-[11px] text-gray-500">Dikirim ke: <span class="font-mono font-medium text-gray-600">{{ $targetNumber }}</span></p>
+        <button type="button" class="text-xs text-gold-text hover:text-gold-text-strong font-medium wa-preview-refresh shrink-0">Muat Ulang</button>
     </div>
     @if(!$withIdentity)
-    <p class="text-[11px] text-gray-400 mt-1.5 leading-relaxed">Pesan dikirim apa adanya — Konsultasi (menu bawah) tidak mengisi nama/nomor pengunjung.</p>
+    <p class="text-[11px] text-gray-500 mt-1.5 leading-relaxed">Pesan dikirim apa adanya, Konsultasi (menu bawah) tidak mengisi nama/nomor pengunjung.</p>
     @else
-    <p class="text-[11px] text-gray-400 mt-1.5 leading-relaxed">Nama & nomor WhatsApp sengaja dikosongkan pada pratinjau — akan terisi otomatis dari data pengunjung saat dikirim.</p>
+    <p class="text-[11px] text-gray-500 mt-1.5 leading-relaxed">Nama & nomor WhatsApp sengaja dikosongkan pada pratinjau, akan terisi otomatis dari data pengunjung saat dikirim.</p>
     @endif
 </div>
 

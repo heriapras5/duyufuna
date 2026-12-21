@@ -18,5 +18,5 @@
     <textarea name="{{ $name }}" id="{{ $name }}" class="summernote" @if($height !== 260) data-height="{{ $height }}" @endif
               @if($required)required @endif>{{ old($name, $value) }}</textarea>
     @error($name)<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-    @if($help)<p class="text-xs text-gray-400 mt-1">{{ $help }}</p>@endif
+    @if($help)<p class="text-xs text-gray-500 mt-1">{{ $help }}</p>@endif
 </div>

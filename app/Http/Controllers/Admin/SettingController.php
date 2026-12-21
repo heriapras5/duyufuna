@@ -15,7 +15,7 @@ class SettingController extends Controller
         $setting = Setting::first();
         if (!$setting) {
             $setting = Setting::create([
-                'website_name' => 'DUYUFUNA',
+                'website_name' => 'Zafar Group',
                 'whatsapp' => '6281293679502',
             ]);
         }
@@ -31,6 +31,12 @@ class SettingController extends Controller
             'wa_message' => 'nullable|string',
             'email' => 'nullable|email|max:255',
             'address' => 'nullable|string',
+            'kontak_title' => 'nullable|string|max:255',
+            'kontak_subtitle' => 'nullable|string|max:1000',
+            'kontak_address' => 'nullable|string',
+            'kontak_wa_konsultan' => 'nullable|string|max:20',
+            'kontak_wa_keagenan' => 'nullable|string|max:20',
+            'kontak_maps_embed' => 'nullable|string',
             'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'favicon' => 'nullable|file|mimes:ico,png,webp,jpg,jpeg|max:2048',
             'banner_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
@@ -48,6 +54,9 @@ class SettingController extends Controller
             'about_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
             'about_title' => 'nullable|string|max:255',
             'about_body' => 'nullable|string',
+            'about_intro' => 'nullable|string',
+            'about_vision' => 'nullable|string',
+            'about_mission' => 'nullable|string',
             'why_label' => 'nullable|string|max:100',
             'why_title' => 'nullable|string|max:255',
             'why_subtitle' => 'nullable|string|max:1000',
@@ -80,7 +89,39 @@ class SettingController extends Controller
             'social_facebook' => 'nullable|string|max:255',
             'social_youtube' => 'nullable|string|max:255',
             'social_tiktok' => 'nullable|string|max:255',
+            'social_threads' => 'nullable|string|max:255',
         ]);
+
+        foreach (['why_title', 'testimonial_title', 'testimoni_page_title'] as $titleField) {
+            if (! array_key_exists($titleField, $validated) || $validated[$titleField] === null) {
+                continue;
+            }
+            $title = strip_tags((string) $validated[$titleField]);
+            $title = preg_replace('/\s+/u', ' ', $title);
+            $title = trim((string) $title);
+            $validated[$titleField] = preg_replace('/\s+\?$/u', '?', $title);
+        }
+
+        // Editor Summernote mengirim paragraf kosong saat field dibiarkan blank.
+        foreach (['about_intro', 'about_vision', 'about_mission'] as $richField) {
+            if (! array_key_exists($richField, $validated) || $validated[$richField] === null) {
+                continue;
+            }
+            $html = trim((string) $validated[$richField]);
+            $hasMedia = preg_match('/<(img|iframe|hr)\b/i', $html) === 1;
+            if (! $hasMedia && trim(strip_tags($html)) === '') {
+                $validated[$richField] = null;
+            }
+        }
+
+        // Terima URL embed atau kode iframe lengkap, simpan bagian src saja.
+        if (array_key_exists('kontak_maps_embed', $validated)) {
+            $embed = trim((string) $validated['kontak_maps_embed']);
+            if ($embed !== '' && preg_match('/<iframe[^>]*src=["\']([^"\']+)["\']/i', $embed, $matches)) {
+                $embed = trim($matches[1]);
+            }
+            $validated['kontak_maps_embed'] = $embed !== '' ? $embed : null;
+        }
 
         $imageService = app(ImageService::class);
         $imageFields = ['logo', 'favicon', 'banner_image', 'greeting_image', 'about_banner', 'about_image', 'og_image'];
@@ -107,6 +148,8 @@ class SettingController extends Controller
         }
 
         $setting->update($validated);
+        cache()->forget('setting');
+        app(\App\Services\FaviconService::class)->refresh();
 
         return redirect()->route('admin.settings.index')->with('success', 'Pengaturan berhasil diperbarui.');
     }

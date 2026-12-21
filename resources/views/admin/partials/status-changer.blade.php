@@ -34,7 +34,7 @@
     <div x-show="open" x-cloak x-transition
          :style="panelStyle"
          class="status-panel z-50 rounded-xl border border-gray-100 bg-white shadow-lg py-1.5">
-        <p class="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-400">Ubah Status</p>
+        <p class="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500">Ubah Status</p>
         <div class="mx-2 mb-1 border-t border-gray-100"></div>
         <div class="max-h-44 overflow-y-auto">
             @foreach($statusList as $value => $text)
@@ -56,7 +56,7 @@
             <div class="px-3 pb-2">
                 <textarea x-model="note" rows="2"
                           placeholder="Catatan (opsional)"
-                          class="block w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-700 placeholder:text-gray-400 focus:border-dark-green focus:outline-none resize-none"></textarea>
+                          class="block w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-700 placeholder:text-gray-500 focus:border-dark-green focus:outline-none resize-none"></textarea>
                 <div class="mt-2 flex items-center justify-end gap-2">
                     <button type="button" @click="cancel()" class="btn btn-ghost btn-sm">Batal</button>
                     <button type="button" @click="save('{{ route('admin.customers.status', $customer) }}')" :disabled="saving"
@@ -189,12 +189,13 @@ function removeLeadRow(root) {
 function updatePaginationInfo() {
     const el = document.getElementById('leadsPaginationInfo');
     if (!el) return;
-    const m = el.textContent.match(/Menampilkan (\d+)–(\d+) dari (\d+)/);
+    const text = el.textContent.replace(/\u2013/g, '-');
+    const m = text.match(/Menampilkan (\d+)-(\d+) dari (\d+)/);
     if (!m) return;
     const first = parseInt(m[1], 10);
     const last = Math.max(first, parseInt(m[2], 10) - 1);
     const total = Math.max(0, parseInt(m[3], 10) - 1);
-    el.textContent = el.textContent.replace(/Menampilkan \d+–\d+ dari \d+/, 'Menampilkan ' + first + '–' + last + ' dari ' + total);
+    el.textContent = text.replace(/Menampilkan \d+-\d+ dari \d+/, 'Menampilkan ' + first + '-' + last + ' dari ' + total);
 }
 
 function updateStatus(url, status, catatan, onSuccess, onError) {

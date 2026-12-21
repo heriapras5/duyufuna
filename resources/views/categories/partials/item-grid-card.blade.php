@@ -49,7 +49,7 @@
         {{-- Harga --}}
         @if($priceLabel)
         <div class="mt-2.5 pt-2.5 border-t border-dashed border-gray-100">
-            <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-dark-green/80 leading-none">Harga</p>
+            <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-dark-green/80 leading-none">Harga</p>
             <p class="mt-1 text-base sm:text-lg font-extrabold tabular-nums tracking-tight text-dark-green leading-none">
                 {{ $priceLabel }}
                 @if($priceUnit)<span class="text-xs font-semibold text-slate-700"> {{ $priceUnit }}</span>@endif
@@ -71,7 +71,7 @@
                         currency: @js($currency),
                         unit_label: @js($unitLabel),
                     })"
-                    class="inline-flex h-9 items-center justify-center gap-1 w-full rounded-xl bg-white border border-slate-200 px-2.5 text-xs sm:text-[13px] font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:bg-slate-50 hover:border-slate-300 hover:shadow-md whitespace-nowrap">
+                    class="inline-flex h-9 items-center justify-center gap-1 w-full rounded-xl bg-white border border-slate-200 px-2.5 text-[13px] sm:text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:bg-slate-50 hover:border-slate-300 hover:shadow-md whitespace-nowrap">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3 shrink-0"><path d="m9 18 6-6-6-6"/></svg>
                 <span class="truncate">Detail</span>
             </button>
@@ -85,7 +85,7 @@
                         currency: @js($currency),
                         unit_label: @js($unitLabel),
                     })"
-                    class="inline-flex h-9 items-center justify-center gap-1 rounded-xl bg-dark-green hover:bg-masjid text-white text-xs sm:text-[13px] font-semibold px-2.5 transition-all duration-300 whitespace-nowrap">
+                    class="public-cta public-cta-gold public-cta-sm h-9">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
                 <span class="truncate">Hubungi</span>
             </button>

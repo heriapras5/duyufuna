@@ -12,7 +12,7 @@
     <form method="GET" action="{{ $route ? route($route) : request()->url() }}">
         <div class="flex flex-wrap items-center gap-3">
             <div class="relative w-full md:flex-1 md:max-w-[300px]">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
                 <input type="text" name="search" value="{{ request('search') }}"
                        @if($placeholder)placeholder="{{ $placeholder }}" @endif
                        class="admin-input pl-10">
@@ -20,7 +20,7 @@
             @unless($hasFilters)
             <button type="submit" class="btn btn-blue">{{ $button }}</button>
             @if($reset && collect($filterNames)->contains(fn($n) => request()->filled($n)))
-            <a href="{{ $route ? route($route) : request()->url() }}" class="text-xs text-gray-400 hover:text-gold transition">Reset</a>
+            <a href="{{ $route ? route($route) : request()->url() }}" class="text-xs text-gray-500 hover:text-gold-text transition">Reset</a>
             @endif
             <div class="ml-auto flex items-center gap-2">
                 {{ $actions ?? '' }}
@@ -33,7 +33,7 @@
             {{ $filters }}
             <button type="submit" class="btn btn-blue">{{ $button }}</button>
             @if($reset && collect($filterNames)->contains(fn($n) => request()->filled($n)))
-            <a href="{{ $route ? route($route) : request()->url() }}" class="text-xs text-gray-400 hover:text-gold transition">Reset</a>
+            <a href="{{ $route ? route($route) : request()->url() }}" class="text-xs text-gray-500 hover:text-gold-text transition">Reset</a>
             @endif
             <span class="grow"></span>
             {{ $actions ?? '' }}

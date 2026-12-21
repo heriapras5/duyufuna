@@ -13,18 +13,18 @@ class OgMetaCheckTest extends TestCase
     public function test_homepage_share_meta_uses_admin_settings(): void
     {
         Setting::create([
-            'website_name' => 'DUYUFUNA',
+            'website_name' => 'Zafar Group',
             'tagline' => 'Melayani Tamu Allah, Sepenuh Hati',
             'seo_description' => 'Layanan perjalanan umroh dan haji yang membantu setiap langkah perjalanan menuju Tanah Suci dengan mudah, nyaman, dan terpercaya.',
         ]);
 
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertStringContainsString('<meta property="og:title" content="DUYUFUNA">', $html);
+        $this->assertStringContainsString('<meta property="og:title" content="Zafar Group">', $html);
         $this->assertStringContainsString('Melayani Tamu Allah, Sepenuh Hati.', $html);
         $this->assertStringContainsString('Layanan perjalanan umroh dan haji', $html);
         $this->assertStringContainsString('<meta property="og:locale" content="id_ID">', $html);
-        $this->assertStringContainsString('<meta property="og:site_name" content="DUYUFUNA">', $html);
+        $this->assertStringContainsString('<meta property="og:site_name" content="Zafar Group">', $html);
         // URL absolut (APP_URL http://localhost di test env), bukan relatif /storage
         $this->assertMatchesRegularExpression('#<meta property="og:url" content="https?://[^"]+">#', $html);
     }
@@ -39,7 +39,7 @@ class OgMetaCheckTest extends TestCase
         \Illuminate\Support\Facades\Storage::fake('public');
         $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
         \Illuminate\Support\Facades\Storage::disk('public')->put('logo-test.png', $png);
-        Setting::create(['website_name' => 'DUYUFUNA', 'logo' => 'logo-test.png']);
+        Setting::create(['website_name' => 'Zafar Group', 'logo' => 'logo-test.png']);
 
         $html = $this->get('/')->assertOk()->getContent();
 

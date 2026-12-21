@@ -2,7 +2,7 @@
 
 @section('title', 'Beranda')
 @section('meta_description', $setting->seo_description ?? 'Platform Layanan Umroh Terlengkap - Hotel, Visa, Transportasi, Handling Bandara, Catering, dan lainnya.')
-@section('og_title', $setting?->og_title ?: $setting?->website_name ?? 'DUYUFUNA')
+@section('og_title', $setting?->og_title ?: $setting?->website_name ?? 'Zafar Group')
 @section('og_description', $setting?->og_description ?: trim(($setting?->tagline ?? 'Melayani Tamu Allah, Sepenuh Hati') . '. ' . ($setting?->seo_description ?: 'Layanan perjalanan umroh dan haji yang membantu setiap langkah perjalanan menuju Tanah Suci dengan mudah, nyaman, dan terpercaya.')))
 
 @section('content')
@@ -12,8 +12,8 @@
             <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-gold/40 via-gold-light to-gold/40"></div>
             <div class="absolute top-0 left-0 w-32 h-32 bg-gold/10 rounded-full blur-3xl"></div>
             <div class="absolute bottom-0 right-0 w-40 h-40 bg-dark-green/5 rounded-full blur-3xl"></div>
-            <div class="flex flex-row items-center gap-4 md:gap-8 relative z-10">
-                <div class="flex-1 text-left parallax-3d-layer">
+            <div class="flex flex-row items-center gap-3 md:justify-between md:gap-8 relative z-10">
+                <div class="flex-1 min-w-0 text-left parallax-3d-layer">
                     @php
                         $greetTitle = trim((string) ($setting->greeting_title ?? ''));
                         $greetSubtitle = trim((string) ($setting->greeting_subtitle ?? ''));
@@ -24,33 +24,33 @@
                             : fn ($t) => e($t);
                     @endphp
                     @if($greetTitle)
-                    <h3 class="text-xl md:text-2xl lg:text-3xl font-bold text-gray-900 font-serif leading-snug">{{ $greetTitle }}</h3>
+                    <h3 class="text-base sm:text-lg md:text-2xl lg:text-3xl font-bold text-gray-900 font-serif leading-snug">{{ $greetTitle }}</h3>
                     @endif
                     @if($greetSubtitle)
-                    <p class="text-sm md:text-base text-gray-400 mt-1.5 leading-relaxed">{!! $highlight($greetSubtitle) !!}</p>
+                    <p class="text-xs sm:text-sm md:text-base text-gray-600 mt-1.5 leading-relaxed">{!! $highlight($greetSubtitle) !!}</p>
                     @endif
                     @if($greetText)
-                    <p class="text-xs sm:text-sm md:text-base text-gray-500 mt-2 leading-relaxed">{!! $highlight($greetText) !!}</p>
+                    <p class="text-xs sm:text-sm md:text-base text-gray-600 mt-2 leading-relaxed">{!! $highlight($greetText) !!}</p>
                     @endif
                 </div>
                 @if($setting && $setting->greeting_image)
-                <div class="w-28 h-28 md:w-36 md:h-36 shrink-0 relative parallax-3d-pop">
+                <div class="w-20 h-20 md:w-36 md:h-36 shrink-0 relative parallax-3d-pop">
                     <div class="w-full h-full relative welcome-img-3d">
-                        <div class="welcome-halo absolute inset-0 bg-gradient-to-br from-gold/50 to-amber-500/50 rounded-full blur-2xl"></div>
-                        <div class="absolute inset-3 bg-white/60 rounded-2xl md:rounded-3xl shadow-[0_10px_30px_rgba(201,162,39,0.35)] ring-1 ring-gold/40 overflow-hidden">
+                        <div class="welcome-halo absolute inset-0 bg-gradient-to-br from-[#F5A623]/50 to-[#FFC94D]/50 rounded-full blur-2xl"></div>
+                        <div class="absolute inset-0 rounded-full overflow-hidden">
                             <div class="glare"></div>
-                            <img src="{{ Storage::url($setting->greeting_image) }}" alt="{{ $setting->website_name ?? '' }}" fetchpriority="high" width="128" height="128" class="w-full h-full object-contain drop-shadow-lg">
+                            <img src="{{ Storage::url($setting->greeting_image) }}" alt="{{ $setting->website_name ?? '' }}" fetchpriority="high" width="128" height="128" class="w-full h-full object-contain rounded-full logo-3d-strong">
                         </div>
                     </div>
                 </div>
                 @else
-                <div class="w-28 h-28 md:w-36 md:h-36 shrink-0 relative parallax-3d-pop">
-                    <div class="absolute inset-0 bg-gradient-to-br from-gold/30 via-amber-500/30 to-dark-green/10 rounded-2xl blur-xl"></div>
-                    <div class="relative w-full h-full rounded-2xl bg-gradient-to-br from-gold/10 via-amber-500/10 to-dark-green/10 flex items-center justify-center shadow-inner ring-1 ring-gold/30">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="opacity-60">
+                <div class="w-20 h-20 md:w-36 md:h-36 shrink-0 relative parallax-3d-pop">
+                    <div class="absolute inset-0 bg-gradient-to-br from-gold/30 via-amber-500/30 to-dark-green/10 rounded-full blur-xl"></div>
+                    <div class="relative w-full h-full rounded-full bg-gradient-to-br from-gold/10 via-amber-500/10 to-dark-green/10 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#E0A81C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="opacity-60">
                             <path d="M12 2L2 7l10 5 10-5-10-5z"/>
                             <path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
-                            <path d="M12 2v20" stroke="#C9A227" stroke-width="2"/>
+                            <path d="M12 2v20" stroke="#E0A81C" stroke-width="2"/>
                         </svg>
                     </div>
                 </div>
@@ -87,7 +87,7 @@
                style="transition-delay: {{ $i * 0.04 }}s;">
                 <div class="w-12 h-12 md:w-12 md:h-12 rounded-2xl flex items-center justify-center text-dark-green transition-all duration-500 category-icon ring-1 ring-white/40 parallax-3d-icon"
                      style="background: {{ match($i % 8) {
-                        0 => 'linear-gradient(135deg, #E8F8F1, #a7f3d0)',
+                        0 => 'linear-gradient(135deg, #FFF6E0, #FFE299)',
                         1 => 'linear-gradient(135deg, #FDF8F0, #fef3c7)',
                         2 => 'linear-gradient(135deg, #fef3c7, #fde68a)',
                         3 => 'linear-gradient(135deg, #FDF2F0, #fecaca)',
@@ -95,7 +95,7 @@
                         5 => 'linear-gradient(135deg, #F0F8FF, #bae6fd)',
                         6 => 'linear-gradient(135deg, #F0FDF4, #bbf7d0)',
                         7 => 'linear-gradient(135deg, #FFF7ED, #fed7aa)',
-                        default => 'linear-gradient(135deg, #E8F8F1, #a7f3d0)'
+                        default => 'linear-gradient(135deg, #FFF6E0, #FFE299)'
                     } }};">
                     @if($category->icon)
                     <span class="text-2xl md:text-2xl category-glyph group-hover:scale-110 transition-transform duration-300">{{ $category->icon }}</span>
@@ -113,48 +113,46 @@
     <x-section-divider />
     @endif
 
-    {{-- Keunggulan Section (3D Parallax Depth) --}}
-    <section class="relative overflow-hidden bg-gradient-to-br from-masjid via-dark-green to-emerald-900 py-14 md:py-20 islamic-pattern scroll-reveal parallax-3d-section">
-        <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-gold/10 blur-3xl parallax-3d-orb" data-parallax-depth="0.35"></div>
-        <div class="pointer-events-none absolute -bottom-32 -right-20 w-96 h-96 rounded-full bg-emerald-400/10 blur-3xl parallax-3d-orb" data-parallax-depth="0.2"></div>
-        <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative">
-            <div class="text-center mb-10 md:mb-14">
-                <span class="section-label section-label-gold">{{ $setting->why_label ?? 'Mengapa Kami' }}</span>
-                <h2 class="font-serif text-2xl md:text-4xl lg:text-5xl font-bold text-white leading-tight">{!! $setting->why_title ?? 'Kenapa Memilih <span class="text-gradient-gold">DUYUFUNA</span>?' !!}</h2>
-                <p class="text-white/50 text-sm md:text-base mt-3 max-w-lg mx-auto">{{ $setting->why_subtitle ?? 'Kami berkomitmen memberikan layanan terbaik untuk perjalanan umroh Anda' }}</p>
+    {{-- Keunggulan Section (ramah pembaca lansia) --}}
+    <section class="why-section bg-[#FFF9EE] py-16 md:py-24">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+            <div class="text-center mb-12 md:mb-16">
+                <span class="section-label">{{ $setting->why_label ?? 'Mengapa Kami' }}</span>
+                <h2 class="font-serif text-3xl md:text-5xl font-bold text-[#1E1E1E] leading-[1.2] mt-3">{!! highlight_brand_text($setting->why_title ?? 'Kenapa Memilih Zafar Group?', $globalSetting->website_name ?? 'Zafar Group', 'text-gradient-gold-deep') !!}</h2>
+                <p class="text-[#374151] text-[13px] md:text-xl font-medium leading-[1.7] mt-4 max-w-2xl mx-auto">{{ $setting->why_subtitle ?? 'Kami berkomitmen memberikan layanan terbaik untuk perjalanan umroh Anda' }}</p>
             </div>
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 stagger-children scroll-reveal">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 md:gap-6">
                 {{-- Kartu 1: Layanan Lengkap --}}
-                <div class="parallax-3d-tile group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-3.5 md:p-6 text-center hover:bg-white/[0.08] hover:border-gold/30 transition-all duration-500">
-                    <div class="w-11 h-11 md:w-14 md:h-14 mx-auto rounded-2xl bg-gradient-to-br from-gold/20 to-amber-500/20 flex items-center justify-center ring-1 ring-gold/30 mb-2.5 md:mb-4 group-hover:scale-110 transition-transform duration-300">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/><path d="M12 2v20" stroke="#C9A227" stroke-width="2.5"/></svg>
+                <div class="why-card group relative bg-white/80 rounded-[20px] p-2.5 md:rounded-3xl md:p-6 text-center shadow-[0_8px_28px_rgba(140,95,9,0.07)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(140,95,9,0.14)] motion-reduce:hover:translate-y-0">
+                    <div class="w-9 h-9 md:w-16 md:h-16 mx-auto rounded-full bg-[#FFF3D6] flex items-center justify-center mb-3 md:mb-5 transition-colors duration-300 group-hover:bg-[#FFE9AE]">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8C5F09" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/><path d="M12 2v20" stroke="#8C5F09" stroke-width="2.5"/></svg>
                     </div>
-                    <h3 class="text-white font-bold text-[13px] md:text-base mb-1 md:mb-2">Layanan Lengkap</h3>
-                    <p class="text-white/60 text-[11px] md:text-sm leading-relaxed">Visa, hotel, transportasi, handling, catering, dan kebutuhan umroh lainnya dalam satu platform.</p>
+                    <h3 class="text-[#1E1E1E] font-bold text-xs md:text-xl mb-2">Layanan Lengkap</h3>
+                    <p class="text-[#374151] text-xs md:text-[17px] font-medium leading-[1.65] md:leading-[1.7]">Visa, hotel, transportasi, handling, catering, dan kebutuhan umroh lainnya dalam satu platform.</p>
                 </div>
                 {{-- Kartu 2: Tim Profesional --}}
-                <div class="parallax-3d-tile group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-3.5 md:p-6 text-center hover:bg-white/[0.08] hover:border-gold/30 transition-all duration-500">
-                    <div class="w-11 h-11 md:w-14 md:h-14 mx-auto rounded-2xl bg-gradient-to-br from-gold/20 to-amber-500/20 flex items-center justify-center ring-1 ring-gold/30 mb-2.5 md:mb-4 group-hover:scale-110 transition-transform duration-300">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <div class="why-card group relative bg-white/80 rounded-[20px] p-2.5 md:rounded-3xl md:p-6 text-center shadow-[0_8px_28px_rgba(140,95,9,0.07)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(140,95,9,0.14)] motion-reduce:hover:translate-y-0">
+                    <div class="w-9 h-9 md:w-16 md:h-16 mx-auto rounded-full bg-[#FFF3D6] flex items-center justify-center mb-3 md:mb-5 transition-colors duration-300 group-hover:bg-[#FFE9AE]">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8C5F09" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     </div>
-                    <h3 class="text-white font-bold text-[13px] md:text-base mb-1 md:mb-2">Tim Profesional</h3>
-                    <p class="text-white/60 text-[11px] md:text-sm leading-relaxed">Berpengalaman dalam melayani jamaah umroh dan haji dengan amanah dan sepenuh hati.</p>
+                    <h3 class="text-[#1E1E1E] font-bold text-xs md:text-xl mb-2">Tim Profesional</h3>
+                    <p class="text-[#374151] text-xs md:text-[17px] font-medium leading-[1.65] md:leading-[1.7]">Berpengalaman dalam melayani jamaah umroh dan haji dengan amanah dan sepenuh hati.</p>
                 </div>
                 {{-- Kartu 3: Harga Terbaik --}}
-                <div class="parallax-3d-tile group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-3.5 md:p-6 text-center hover:bg-white/[0.08] hover:border-gold/30 transition-all duration-500">
-                    <div class="w-11 h-11 md:w-14 md:h-14 mx-auto rounded-2xl bg-gradient-to-br from-gold/20 to-amber-500/20 flex items-center justify-center ring-1 ring-gold/30 mb-2.5 md:mb-4 group-hover:scale-110 transition-transform duration-300">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <div class="why-card group relative bg-white/80 rounded-[20px] p-2.5 md:rounded-3xl md:p-6 text-center shadow-[0_8px_28px_rgba(140,95,9,0.07)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(140,95,9,0.14)] motion-reduce:hover:translate-y-0">
+                    <div class="w-9 h-9 md:w-16 md:h-16 mx-auto rounded-full bg-[#FFF3D6] flex items-center justify-center mb-3 md:mb-5 transition-colors duration-300 group-hover:bg-[#FFE9AE]">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8C5F09" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                     </div>
-                    <h3 class="text-white font-bold text-[13px] md:text-base mb-1 md:mb-2">Harga Terbaik</h3>
-                    <p class="text-white/60 text-[11px] md:text-sm leading-relaxed">Biaya kompetitif tanpa mengurangi kualitas layanan untuk kenyamanan ibadah Anda.</p>
+                    <h3 class="text-[#1E1E1E] font-bold text-xs md:text-xl mb-2">Harga Terbaik</h3>
+                    <p class="text-[#374151] text-xs md:text-[17px] font-medium leading-[1.65] md:leading-[1.7]">Biaya kompetitif tanpa mengurangi kualitas layanan untuk kenyamanan ibadah Anda.</p>
                 </div>
                 {{-- Kartu 4: Berkah & Amanah --}}
-                <div class="parallax-3d-tile group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-3.5 md:p-6 text-center hover:bg-white/[0.08] hover:border-gold/30 transition-all duration-500">
-                    <div class="w-11 h-11 md:w-14 md:h-14 mx-auto rounded-2xl bg-gradient-to-br from-gold/20 to-amber-500/20 flex items-center justify-center ring-1 ring-gold/30 mb-2.5 md:mb-4 group-hover:scale-110 transition-transform duration-300">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                <div class="why-card group relative bg-white/80 rounded-[20px] p-2.5 md:rounded-3xl md:p-6 text-center shadow-[0_8px_28px_rgba(140,95,9,0.07)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(140,95,9,0.14)] motion-reduce:hover:translate-y-0">
+                    <div class="w-9 h-9 md:w-16 md:h-16 mx-auto rounded-full bg-[#FFF3D6] flex items-center justify-center mb-3 md:mb-5 transition-colors duration-300 group-hover:bg-[#FFE9AE]">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8C5F09" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
                     </div>
-                    <h3 class="text-white font-bold text-[13px] md:text-base mb-1 md:mb-2">Berkah &amp; Amanah</h3>
-                    <p class="text-white/60 text-[11px] md:text-sm leading-relaxed">Setiap langkah kami niatkan ibadah untuk kenyamanan tamu Allah di Tanah Suci.</p>
+                    <h3 class="text-[#1E1E1E] font-bold text-xs md:text-xl mb-2">Berkah &amp; Amanah</h3>
+                    <p class="text-[#374151] text-xs md:text-[17px] font-medium leading-[1.65] md:leading-[1.7]">Setiap langkah kami niatkan ibadah untuk kenyamanan tamu Allah di Tanah Suci.</p>
                 </div>
             </div>
         </div>
@@ -188,12 +186,12 @@
                 <div class="relative h-48 md:h-52 bg-gradient-to-br from-mint to-dark-green/5 overflow-hidden">
                     <div class="absolute inset-0 islamic-pattern-light"></div>
                     <div class="relative h-full flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#005C3B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="opacity-20"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="opacity-20"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                     </div>
                 </div>
                 @endif
                 @if($article->category)
-                <span class="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 bg-gold text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm">{{ $article->category->name }}</span>
+                <span class="absolute top-3 left-3 z-10 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 truncate rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold tracking-wide text-[#1E1E1E] shadow-md ring-1 ring-[#E7D9B8] md:text-xs">{{ $article->category->name }}</span>
                 @endif
                 <div class="p-5 md:p-6 flex flex-col flex-1">
                     <p class="text-[11px] text-slate-500 font-medium mb-2 flex items-center gap-3">
@@ -210,7 +208,7 @@
                     @if($article->excerpt)
                     <p class="text-xs text-slate-600 mt-2 leading-relaxed line-clamp-2">{{ $article->excerpt }}</p>
                     @endif
-                    <div class="mt-auto pt-4 flex items-center text-gold text-xs font-semibold gap-1 group-hover:gap-2 transition-all">
+                    <div class="mt-auto pt-4 flex items-center text-gold-text text-xs font-semibold gap-1 group-hover:gap-2 transition-all">
                         Baca Selengkapnya
                         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                     </div>
@@ -221,7 +219,7 @@
 
         <div class="mt-10 text-center">
             <a href="{{ route('articles.index') }}"
-               class="inline-flex items-center gap-2 btn-gold rounded-xl font-bold text-sm px-7 py-3 shadow-lg shadow-gold/25 hover:shadow-xl hover:shadow-gold/30 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300">
+               class="inline-flex items-center gap-2 text-[#6E4A06] font-semibold text-sm px-5 py-2.5 rounded-full border border-[#F5A623]/70 hover:bg-[#FFF6E0] hover:border-[#6E4A06] hover:text-[#6E4A06] transition-all duration-200">
                 Selengkapnya
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </a>

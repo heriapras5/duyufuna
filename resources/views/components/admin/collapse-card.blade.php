@@ -9,8 +9,8 @@
 
 @php
     $tones = [
-        'green' => 'bg-emerald-50 text-emerald-700',
-        'emerald' => 'bg-emerald-50 text-emerald-700',
+        'green' => 'bg-emerald-50 text-gold-text-strong',
+        'emerald' => 'bg-emerald-50 text-gold-text-strong',
         'amber' => 'bg-amber-50 text-amber-700',
         'blue' => 'bg-sky-50 text-sky-700',
         'purple' => 'bg-purple-50 text-purple-700',
@@ -33,8 +33,8 @@
             <span class="block text-xs text-gray-500 mt-0.5">{{ $description }}</span>
             @endif
         </span>
-        <svg x-show="open" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400 shrink-0"><path d="m18 15-6-6-6 6"/></svg>
-        <svg x-show="!open" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400 shrink-0"><path d="m6 9 6 6 6-6"/></svg>
+        <svg x-show="open" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500 shrink-0"><path d="m18 15-6-6-6 6"/></svg>
+        <svg x-show="!open" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500 shrink-0"><path d="m6 9 6 6 6-6"/></svg>
     </button>
     <div x-show="open" x-collapse class="border-t border-gray-100">
         <div class="p-6">

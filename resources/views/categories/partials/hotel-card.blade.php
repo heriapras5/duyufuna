@@ -24,11 +24,11 @@
 <article class="group overflow-hidden rounded-2xl card-glass-gold">
     <div class="grid gap-3 sm:gap-4 p-3 sm:p-4 grid-cols-1 sm:grid-cols-[130px_minmax(0,1fr)] lg:grid-cols-[150px_minmax(0,1fr)_180px]">
 
-        {{-- Baris atas: badge Hotel (kiri) + bintang (kanan) — semua layar --}}
+        {{-- Baris atas: badge Hotel (kiri) + bintang (kanan), semua layar --}}
         @if($item->star || $city)
         <div class="col-span-full flex items-center justify-between gap-2">
             @if($city)
-            <span class="inline-flex items-center rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm truncate">
+            <span class="public-badge public-badge-sm public-badge-gold shadow-sm truncate">
                 Hotel {{ $city }}
             </span>
             @else
@@ -66,35 +66,35 @@
                 <div class="min-w-0 flex-1">
                     <h3 class="mt-1.5 font-serif text-[15px] md:text-[17px] font-bold leading-snug tracking-tight text-gray-900 break-words">{{ $item->title }}</h3>
                     @if($shortDesc)
-                    <p class="mt-1 text-xs md:text-[13px] text-gray-500 leading-relaxed line-clamp-2">{{ $shortDesc }}</p>
+                    <p class="mt-1 text-[13px] sm:text-sm text-gray-500 leading-relaxed line-clamp-2">{{ $shortDesc }}</p>
                     @endif
                 </div>
             </div>
 
-            {{-- Spesifikasi: label di atas (lebih besar), nilai di bawah — sama untuk mobile & desktop --}}
+            {{-- Spesifikasi: label di atas (lebih besar), nilai di bawah, sama untuk mobile & desktop --}}
             <div class="mt-2.5 grid grid-cols-2 gap-1.5 sm:gap-2 sm:grid-cols-2">
                 @if($item->area)
                 <div class="flex flex-col gap-y-1 rounded-lg bg-gray-50 border border-gray-100 px-2.5 py-2 sm:rounded-xl sm:bg-white sm:border-gray-200 sm:shadow-sm sm:px-3">
-                    <span class="shrink-0 text-[13px] md:text-sm font-bold text-gray-900 leading-tight">Area</span>
-                    <p class="text-xs md:text-[13px] font-medium text-slate-700 leading-snug break-words">{{ $item->area }}</p>
+                    <span class="shrink-0 text-[11px] sm:text-[12px] font-semibold tracking-[0.02em] text-gray-900 leading-tight">Area</span>
+                    <p class="text-[11px] sm:text-[12px] font-medium text-slate-600 leading-snug break-words">{{ $item->area }}</p>
                 </div>
                 @endif
                 @if($item->distanceLabel())
                 <div class="flex flex-col gap-y-1 rounded-lg bg-gray-50 border border-gray-100 px-2.5 py-2 sm:rounded-xl sm:bg-white sm:border-gray-200 sm:shadow-sm sm:px-3">
-                    <span class="shrink-0 text-[13px] md:text-sm font-bold text-gray-900 leading-tight">{{ $service?->distanceLabel() ?? 'Jarak' }}</span>
-                    <p class="text-xs md:text-[13px] font-medium text-slate-700 leading-snug break-words">{{ $item->distanceLabel() }}</p>
+                    <span class="shrink-0 text-[11px] sm:text-[12px] font-semibold tracking-[0.02em] text-gray-900 leading-tight">{{ $service?->distanceLabel() ?? 'Jarak' }}</span>
+                    <p class="text-[11px] sm:text-[12px] font-medium text-slate-600 leading-snug break-words">{{ $item->distanceLabel() }}</p>
                 </div>
                 @endif
                 @if($item->walk_time)
                 <div class="flex flex-col gap-y-1 rounded-lg bg-gray-50 border border-gray-100 px-2.5 py-2 sm:rounded-xl sm:bg-white sm:border-gray-200 sm:shadow-sm sm:px-3">
-                    <span class="shrink-0 text-[13px] md:text-sm font-bold text-gray-900 leading-tight">Jalan kaki</span>
-                    <p class="text-xs md:text-[13px] font-medium text-slate-700 leading-snug break-words">{{ $item->walk_time }}</p>
+                    <span class="shrink-0 text-[11px] sm:text-[12px] font-semibold tracking-[0.02em] text-gray-900 leading-tight">Jalan kaki</span>
+                    <p class="text-[11px] sm:text-[12px] font-medium text-slate-600 leading-snug break-words">{{ $item->walk_time }}</p>
                 </div>
                 @endif
                 @if(count($roomTypes) > 0)
                 <div class="col-span-2 sm:col-span-1 flex flex-col gap-y-1 rounded-lg bg-gray-50 border border-gray-100 px-2.5 py-2 sm:rounded-xl sm:bg-white sm:border-gray-200 sm:shadow-sm sm:px-3">
-                    <span class="shrink-0 text-[13px] md:text-sm font-bold text-gray-900 leading-tight">Tipe Kamar</span>
-                    <p class="text-xs md:text-[13px] font-medium text-slate-700 leading-snug break-words">{{ implode(', ', $roomTypes) }}</p>
+                    <span class="shrink-0 text-[11px] sm:text-[12px] font-semibold tracking-[0.02em] text-gray-900 leading-tight">Tipe Kamar</span>
+                    <p class="text-[11px] sm:text-[12px] font-medium text-slate-600 leading-snug break-words">{{ implode(', ', $roomTypes) }}</p>
                 </div>
                 @endif
             </div>
@@ -102,7 +102,7 @@
             @if($item->mapUrl())
             <div class="mt-3">
                 <a href="{{ $item->mapUrl() }}" target="_blank" rel="noopener"
-                   class="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-[13px] font-semibold text-emerald-700 border border-gray-200 shadow-sm transition hover:bg-emerald-50 hover:border-emerald-200">
+                   class="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-[13px] font-semibold text-gold-text-strong border border-gray-200 shadow-sm transition hover:bg-emerald-50 hover:border-emerald-200">
                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
                     Lokasi Hotel
                 </a>
@@ -114,16 +114,16 @@
         <div class="flex flex-col justify-between gap-2.5 rounded-xl card-glass-gold p-3 sm:p-4 order-4 sm:col-span-2 lg:col-span-1">
             <div>
                 @if($item->priceLabel())
-                <p class="text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.16em] text-gold leading-none">Harga termurah</p>
-                <p class="mt-1 text-[17px] md:text-lg font-bold tabular-nums tracking-tight text-dark-green leading-none break-words">{{ $item->priceLabel() }}</p>
+                <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-gold-text leading-none">Harga termurah</p>
+                <p class="mt-1 text-[15px] sm:text-[16px] font-semibold tabular-nums tracking-tight text-[#141414] leading-snug break-words">{{ $item->priceLabel() }}</p>
                 @else
-                <p class="text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.16em] text-gold leading-none">Harga</p>
-                <p class="mt-1 text-[13px] md:text-sm font-semibold text-slate-500 break-words leading-tight">Hubungi kami</p>
+                <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-gold-text leading-none">Harga</p>
+                <p class="mt-1 text-[13px] sm:text-[15px] font-semibold text-slate-500 break-words leading-tight">Hubungi kami</p>
                 @endif
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-1 gap-2">
                 <a href="{{ $href }}"
-                   class="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-white border border-slate-200 px-3 text-xs md:text-[13px] font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:bg-slate-50 hover:border-slate-300">
+                   class="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-white border border-slate-200 px-3 text-[13px] sm:text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:bg-slate-50 hover:border-slate-300">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="m9 18 6-6-6-6"/></svg>
                     Lihat Detail
                 </a>
@@ -138,7 +138,7 @@
                             unit_label: 'kamar',
                             extra_note: @js($item->price_max !== null ? 'Rentang harga ' . $item->priceLabel() . ' (harga final menyesuaikan)' : null),
                         })"
-                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-dark-green px-3 text-xs md:text-[13px] font-semibold text-white transition hover:bg-masjid">
+                        class="public-cta public-cta-gold public-cta-sm h-9">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
                     Konsultasi
                 </button>

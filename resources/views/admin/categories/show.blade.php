@@ -21,7 +21,7 @@
         @endif
         <a href="{{ route('admin.services.create', ['category_id' => $category->id]) }}" class="btn btn-primary btn-sm">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Tambah Data
+            Tambah
         </a>
     </div>
 </div>
@@ -46,7 +46,7 @@
                 <div class="min-w-0">
                     <h3 class="font-bold text-gray-900 text-base leading-snug break-words">{{ $svc->title }}</h3>
                     @if($category->pageType() === 'transport' && $svc->price_sar !== null)
-                    <span class="mt-1.5 inline-flex items-center rounded-md bg-emerald-50 border border-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                    <span class="mt-1.5 inline-flex items-center rounded-md bg-emerald-50 border border-emerald-100 px-2 py-0.5 text-[10px] font-bold text-gold-text-strong">
                         Mulai SAR {{ number_format((float) $svc->price_sar, 0, ',', '.') }}
                     </span>
                     @endif
@@ -63,16 +63,16 @@
             <div class="mt-auto pt-4 border-t border-gray-50 flex items-center justify-end gap-1 shrink-0">
                 @if($isFormMode)
                 <a href="{{ route('admin.services.items', $svc) }}" title="{{ $category->itemLabel() }}"
-                   class="p-2 rounded-lg hover:bg-emerald-50 text-gray-400 hover:text-emerald-600 transition">
+                   class="p-2 rounded-lg hover:bg-emerald-50 text-gray-500 hover:text-gold-text-strong transition">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M21 3v6h-6"/><path d="M12 12l3-3"/></svg>
                 </a>
                 @endif
                 <a href="{{ route('admin.services.edit', $svc) }}" title="Edit"
-                   class="p-2 rounded-lg hover:bg-emerald-50 text-gray-400 hover:text-emerald-600 transition">
+                   class="p-2 rounded-lg hover:bg-emerald-50 text-gray-500 hover:text-gold-text-strong transition">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
                 </a>
                 <button type="button" onclick="confirmDelete('{{ route('admin.services.destroy', $svc) }}')" title="Hapus"
-                        class="p-2 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition">
+                        class="p-2 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-500 transition">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                 </button>
             </div>
@@ -89,7 +89,7 @@
         <div class="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mx-auto mb-4">
             <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
         </div>
-        <p class="text-gray-400 text-sm mb-4">Belum ada layanan di kategori ini.</p>
+        <p class="text-gray-500 text-sm mb-4">Belum ada layanan di kategori ini.</p>
     </div>
 </x-admin.card>
 @endif

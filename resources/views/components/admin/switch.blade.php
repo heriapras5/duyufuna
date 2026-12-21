@@ -8,7 +8,7 @@
 <div class="flex items-center justify-between gap-3 py-1">
     <div class="min-w-0">
         <p class="text-sm font-medium text-gray-700">{{ $label }}</p>
-        @if($help)<p class="text-xs text-gray-400 mt-0.5">{{ $help }}</p>@endif
+        @if($help)<p class="text-xs text-gray-500 mt-0.5">{{ $help }}</p>@endif
     </div>
     <label class="relative inline-flex items-center cursor-pointer shrink-0">
         <input type="hidden" name="{{ $name }}" value="0">

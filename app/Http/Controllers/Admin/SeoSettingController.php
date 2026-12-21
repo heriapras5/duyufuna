@@ -16,7 +16,7 @@ class SeoSettingController extends Controller
         $setting = Setting::first();
         if (!$setting) {
             $setting = Setting::create([
-                'website_name' => 'DUYUFUNA',
+                'website_name' => 'Zafar Group',
                 'whatsapp' => '6281293679502',
             ]);
         }

@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Galeri Layanan')
-@section('meta_description', 'Lihat dokumentasi layanan ' . ($globalSetting->website_name ?? 'DUYUFUNA') . ' — hotel, visa, transportasi, handling, catering, dan lainnya.')
+@section('meta_description', 'Lihat dokumentasi layanan ' . ($globalSetting->website_name ?? 'Zafar Group') . ' — hotel, visa, transportasi, handling, catering, dan lainnya.')
 
 @section('no_hero', true)
 @section('breadcrumb', 'Galeri Layanan')
@@ -32,11 +32,11 @@
             </a>
             @endforeach
         </div>
-        <div class="mt-10">{{ $galleries->links() }}</div>
+        <div class="mt-10">{{ $galleries->links('vendor.pagination.public') }}</div>
         @else
         <div class="text-center py-20">
             <div class="mx-auto w-16 h-16 mb-4 rounded-2xl bg-gradient-to-br from-gold/20 to-amber-500/20 flex items-center justify-center ring-1 ring-gold/20">
-                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#E0A81C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
             </div>
             <p class="text-gray-500 font-medium">Belum ada foto dalam galeri.</p>
         </div>

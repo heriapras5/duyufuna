@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
         Setting::updateOrCreate(
             ['id' => 1],
             [
-                'website_name' => 'DUYUFUNA',
+                'website_name' => 'Zafar Group',
                 'tagline' => 'MELAYANI TAMU ALLAH, SEPENUH HATI',
                 'whatsapp' => '6281293679502',
                 'email' => 'info@duyufuna.com',

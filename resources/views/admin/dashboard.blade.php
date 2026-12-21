@@ -2,34 +2,54 @@
 @section('title', 'Dashboard')
 @section('page_title', 'Dashboard')
 
+@push('head')
+<style>
+    .anm-wrap { opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease-out, transform 0.5s ease-out; }
+    .anm-wrap.anm-show { opacity: 1; transform: translateY(0); }
+    .anm-card { opacity: 0; transform: translateY(16px); transition: opacity 0.4s ease-out, transform 0.4s ease-out; }
+    .anm-card.anm-show { opacity: 1; transform: translateY(0); }
+    .anm-row { opacity: 0; transform: translateX(-8px); transition: opacity 0.3s ease-out, transform 0.3s ease-out; }
+    .anm-row.anm-show { opacity: 1; transform: translateX(0); }
+    @keyframes anm-pulse-soft { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+    .anm-pulse { animation: anm-pulse-soft 2s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+        .anm-wrap, .anm-card, .anm-row { opacity: 1 !important; transform: none !important; transition: none !important; }
+        .anm-pulse { animation: none !important; }
+    }
+</style>
+@endpush
+
 @section('content')
-<div id="dashProgressBar" class="dash-progress" role="status" aria-live="polite"><span class="sr-only">Memuat data dashboard...</span></div>
-<div id="dashLoadingOverlay" class="dash-loading-overlay" aria-hidden="true">
-    <div class="dash-loading-card">
-        <div class="dash-spinner" aria-hidden="true"></div>
-    </div>
-</div>
-<div id="dashboardApp" x-data="{ show: true }" x-transition.opacity.duration.600ms>
+@php
+    $periodIcons = [
+        'harian' => '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><rect x="10" y="13" width="4" height="4" rx="1"/></svg>',
+        'mingguan' => '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M7 15h10M7 18h7"/></svg>',
+        'bulanan' => '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>',
+        'tahunan' => '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 15h8M12 13v4"/></svg>',
+    ];
+@endphp
+
+<div id="dashboardApp" x-data="{ show: true }">
 
     {{-- ============ Filter Waktu (AJAX) ============ --}}
-    <div id="dashFilterBar" class="bg-white border border-gray-200 border-l-4 border-emerald-500/30 rounded-xl shadow-sm px-4 py-3 mb-6 flex flex-wrap items-center gap-3">
+    <div id="dashFilterBar" class="anm-wrap bg-white border border-gray-200 border-l-4 border-l-[#E09213]/40 rounded-xl shadow-sm px-3 sm:px-4 py-3 mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:flex-wrap sm:gap-1 lg:gap-2">
         <span class="text-[11px] text-gray-500 font-medium flex items-center gap-1.5">
-            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#E09213]"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
             <span>Filter waktu:</span>
         </span>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-0">
             @foreach(['harian' => 'Harian', 'mingguan' => 'Mingguan', 'bulanan' => 'Bulanan', 'tahunan' => 'Tahunan'] as $key => $label)
-            <button type="button" data-period="{{ $key }}" class="period-btn px-3.5 py-1.5 text-xs lg:text-sm font-medium rounded-lg transition-colors {{ (!$hasCustomRange && $filter === $key) ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 shadow-sm' }}">
-                {{ $label }}
+            <button type="button" data-period="{{ $key }}" class="period-btn inline-flex items-center justify-center gap-1.5 leading-none w-full sm:w-auto px-2 lg:px-3.5 py-1.5 lg:py-2 text-xs lg:text-sm font-medium tracking-[0.01em] rounded-lg transition-colors {{ (!$hasCustomRange && $filter === $key) ? 'bg-gradient-to-r from-[#FFC94D] to-[#F5A623] text-[#1E1E1E]' : 'bg-white border border-gray-200/70 text-gray-500 hover:bg-[#FFF9EE] hover:text-gray-700 hover:border-[#F5A623]/30' }}">
+                <span class="hidden lg:inline-flex">{!! $periodIcons[$key] !!}</span>{{ $label }}
             </button>
             @endforeach
         </div>
-        <span class="hidden lg:inline text-gray-200">|</span>
+        <span class="hidden lg:inline-block h-5 w-px align-middle bg-gray-300" aria-hidden="true"></span>
         <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-[11px] text-gray-500 font-medium whitespace-nowrap">Dari</span>
-            <input type="date" id="filterFrom" value="{{ $from->format('Y-m-d') }}" max="{{ now()->format('Y-m-d') }}" class="px-2 sm:px-3 py-1.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-gray-900 outline-none w-32 lg:w-auto flex-shrink-0">
+            <input type="date" id="filterFrom" value="{{ $from->format('Y-m-d') }}" max="{{ now()->format('Y-m-d') }}" class="px-2 sm:px-3 py-1.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#E09213]/20 focus:border-[#E09213] text-gray-900 outline-none w-32 lg:w-auto flex-shrink-0">
             <span class="text-[11px] text-gray-500 font-medium whitespace-nowrap">Sampai</span>
-            <input type="date" id="filterTo" value="{{ $to->format('Y-m-d') }}" max="{{ now()->format('Y-m-d') }}" class="px-2 sm:px-3 py-1.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-gray-900 outline-none w-32 lg:w-auto flex-shrink-0">
+            <input type="date" id="filterTo" value="{{ $to->format('Y-m-d') }}" max="{{ now()->format('Y-m-d') }}" class="px-2 sm:px-3 py-1.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#E09213]/20 focus:border-[#E09213] text-gray-900 outline-none w-32 lg:w-auto flex-shrink-0">
             <button type="button" id="applyFilterBtn" class="btn btn-blue flex-shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                 <span>Filter</span>
@@ -39,31 +59,31 @@
     </div>
 
     {{-- ============ Info Bar Periode ============ --}}
-    <div class="bg-white border border-gray-200 border-l-4 border-emerald-500/30 rounded-xl shadow-sm px-4 sm:px-5 py-3 mb-6 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+    <div class="anm-wrap bg-white border border-gray-200 border-l-4 border-[#EAB308]/30 rounded-xl shadow-sm px-4 sm:px-5 py-3 mb-6 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-3 text-sm text-gray-700">
-            <span class="flex items-center justify-center w-9 h-9 rounded-lg bg-emerald-600 text-white flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span class="flex items-center justify-center w-9 h-9 rounded-lg bg-[#FEFCE8] text-[#CA8A04] flex-shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             </span>
             <div class="leading-tight min-w-0">
                 <span class="text-xs sm:text-sm font-semibold" id="infoFromDate">{{ $from->format('d M Y') }}</span>
-                <span class="text-gray-300 mx-1">—</span>
+                <span class="mx-1.5 inline-block h-px w-1.5 align-middle bg-gray-400" aria-hidden="true"></span>
                 <span class="text-xs sm:text-sm font-semibold" id="infoToDate">{{ $to->format('d M Y') }}</span>
-                <div class="text-[10px] sm:text-[11px] text-gray-400 mt-0.5" id="infoPeriodLabel">{{ $hasCustomRange ? 'Periode Ini' : $periodLabel }}</div>
+                <div class="text-[10px] sm:text-[11px] text-gray-500 mt-0.5" id="infoPeriodLabel">{{ $hasCustomRange ? 'Periode Ini' : $periodLabel }}</div>
             </div>
-            <span class="hidden lg:inline text-[10px] text-gray-400 italic ml-1 max-w-[200px] leading-tight">Gunakan filter di atas untuk mengubah rentang waktu tampilan data</span>
+            <span class="hidden lg:inline text-[10px] text-gray-500 italic ml-1 max-w-[200px] leading-tight">Gunakan filter di atas untuk mengubah rentang waktu tampilan data</span>
         </div>
     </div>
 
     {{-- ============ BAGIAN A: Ringkasan Data ============ --}}
-    <section class="space-y-3 mb-6">
+    <section class="anm-wrap space-y-3 mb-6">
         <div class="flex items-center gap-2">
-            <span class="h-5 w-1.5 rounded-full bg-emerald-600"></span>
+            <span class="h-5 w-1.5 rounded-full bg-[#EAB308]"></span>
             <h2 class="text-sm font-bold text-gray-800 uppercase tracking-wide">Ringkasan Data</h2>
-            <span class="text-[10px] sm:text-[11px] text-gray-400 italic hidden sm:inline" id="summarySub">· {{ $periodLabel }}</span>
+            <span class="text-[10px] sm:text-[11px] text-gray-500 italic hidden sm:inline" id="summarySub">{{ $periodLabel }}</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
-            <x-admin.stat-card label="Visitor {{ $periodLabel }}" :value="number_format($periodVisitors, 0, ',', '.')" tone="blue"
+            <x-admin.stat-card class="anm-card" label="Visitor {{ $periodLabel }}" :value="number_format($periodVisitors, 0, ',', '.')" tone="blue"
                 label-id="cardVisitorLabel"
                 hint-id="cardVisitorHint"
                 value-id="cardVisitorValue"
@@ -75,7 +95,7 @@
                 <x-slot:icon><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></x-slot:icon>
             </x-admin.stat-card>
 
-            <x-admin.stat-card label="Traffic {{ $periodLabel }}" :value="number_format($periodTraffic, 0, ',', '.')" tone="amber"
+            <x-admin.stat-card class="anm-card" label="Traffic {{ $periodLabel }}" :value="number_format($periodTraffic, 0, ',', '.')" tone="amber"
                 label-id="cardTrafficLabel"
                 hint-id="cardTrafficHint"
                 value-id="cardTrafficValue"
@@ -87,32 +107,32 @@
                 <x-slot:icon><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></x-slot:icon>
             </x-admin.stat-card>
 
-            <x-admin.stat-card label="Leads {{ $periodLabel }}" :value="number_format($periodLeads, 0, ',', '.')" tone="green"
+            <x-admin.stat-card class="anm-card" label="Leads {{ $periodLabel }}" :value="number_format($periodLeads, 0, ',', '.')" tone="green"
                 label-id="cardLeadsLabel"
                 hint-id="cardLeadsHint"
                 value-id="cardLeadsValue"
                 delta-id="cardLeadsDelta"
                 footer-id="cardLeadsTotalFooter"
-                hint="Orang dengan nomor HP unik — nomor sama menambah field counts · {{ $periodLabelLower }}"
+                hint="Orang dengan nomor HP unik, nomor sama menambah field counts · {{ $periodLabelLower }}"
                 footer="Total {{ number_format($totalLeads, 0, ',', '.') }}"
                 :delta="$leadChange" :delta-positive="$leadChange >= 0">
                 <x-slot:icon><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></x-slot:icon>
             </x-admin.stat-card>
 
-            <x-admin.stat-card label="Layanan Aktif" :value="number_format($totalServicesActive, 0, ',', '.')" tone="rose"
+            <x-admin.stat-card class="anm-card" label="Layanan Aktif" :value="number_format($totalServicesActive, 0, ',', '.')" tone="rose"
                 value-id="cardServicesValue"
                 footer="Total layanan tersedia">
                 <x-slot:icon><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></x-slot:icon>
             </x-admin.stat-card>
 
-            <x-admin.stat-card label="Total Traffic" :value="number_format($totalTraffic, 0, ',', '.')" tone="violet"
+            <x-admin.stat-card class="anm-card" label="Total Traffic" :value="number_format($totalTraffic, 0, ',', '.')" tone="violet"
                 value-id="cardTotalTraffic"
                 footer-id="cardTotalTrafficFooter"
                 footer="{{ ucfirst($periodLabelLower) }}: {{ $periodTraffic }} konsultasi">
                 <x-slot:icon><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></x-slot:icon>
             </x-admin.stat-card>
 
-            <x-admin.stat-card label="Total Leads" :value="number_format($totalLeads, 0, ',', '.')" tone="teal"
+            <x-admin.stat-card class="anm-card" label="Total Leads" :value="number_format($totalLeads, 0, ',', '.')" tone="teal"
                 value-id="cardTotalLeads"
                 footer-id="cardTotalLeadsFooter"
                 footer="{{ ucfirst($periodLabelLower) }}: {{ $periodLeads }} lead baru">
@@ -122,70 +142,70 @@
     </section>
 
     {{-- ============ BAGIAN B: Grafik & Status ============ --}}
-    <section class="space-y-3 mb-6">
+    <section class="anm-wrap space-y-3 mb-6">
         <div class="flex items-center gap-2">
-            <span class="h-5 w-1.5 rounded-full bg-emerald-600"></span>
+            <span class="h-5 w-1.5 rounded-full bg-[#EAB308]"></span>
             <h2 class="text-sm font-bold text-gray-800 uppercase tracking-wide">Grafik &amp; Status</h2>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-            <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
+            <div class="anm-card bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
                 <div class="p-5 pb-1 flex-1 flex flex-col relative">
                     <div class="flex items-center justify-between gap-3">
                         <h3 class="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gold-text"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                             Tren Aktivitas
                         </h3>
-                        <a href="{{ route('admin.traffics.index') }}" class="text-[11px] sm:text-xs text-emerald-600 hover:text-emerald-700 font-medium whitespace-nowrap">Lihat Semua &rarr;</a>
+                        <a href="{{ route('admin.traffics.index') }}" class="text-[11px] sm:text-xs text-gold-text hover:text-gold-text-strong font-medium whitespace-nowrap">Lihat Semua &rarr;</a>
                     </div>
-                    <p class="text-[10px] text-gray-400 italic mt-1 mb-3">Perbandingan Visitor, Traffic &amp; Leads per periode</p>
+                    <p class="text-[10px] text-gray-500 italic mt-1 mb-3">Perbandingan Visitor, Traffic &amp; Leads per periode</p>
                     <div id="trendChart" class="relative flex-1 min-h-[280px]"></div>
                     <div id="trendLegend" class="flex flex-wrap items-center justify-center gap-x-4 pt-3 pb-1 text-xs text-gray-500 border-t border-gray-100 mt-3"></div>
                 </div>
-                <div class="h-1.5 rounded-b-xl bg-emerald-600"></div>
+                <div class="h-1.5 rounded-b-xl bg-[#EAB308]"></div>
             </div>
-            <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
+            <div class="anm-card bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
                 <div class="p-5 flex-1 flex flex-col relative">
                     <div class="flex items-center justify-between gap-3">
                         <h3 class="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gold-text"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
                             Sumber Konsultasi
                         </h3>
-                        <a href="{{ route('admin.traffics.index') }}" class="text-[11px] sm:text-xs text-emerald-600 hover:text-emerald-700 font-medium whitespace-nowrap">Lihat Semua &rarr;</a>
+                        <a href="{{ route('admin.traffics.index') }}" class="text-[11px] sm:text-xs text-gold-text hover:text-gold-text-strong font-medium whitespace-nowrap">Lihat Semua &rarr;</a>
                     </div>
-                    <p class="text-[10px] text-gray-400 italic mt-1 mb-3">Distribusi kategori layanan pada periode terpilih</p>
+                    <p class="text-[10px] text-gray-500 italic mt-1 mb-3">Distribusi kategori layanan pada periode terpilih</p>
                     <div id="sumberChart" class="relative flex-1 min-h-[260px] flex items-center justify-center"></div>
                     <div id="sumberSummary" class="grid grid-cols-2 gap-x-4 gap-y-2 pt-3 border-t border-gray-100 mt-3 text-xs text-gray-500"></div>
                 </div>
-                <div class="h-1.5 rounded-b-xl bg-emerald-600"></div>
+                <div class="h-1.5 rounded-b-xl bg-[#EAB308]"></div>
             </div>
         </div>
     </section>
 
     {{-- ============ BAGIAN C: Leads Terbaru ============ --}}
-    <section class="space-y-3 mb-6">
+    <section class="anm-wrap space-y-3 mb-6">
         <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-                <span class="h-5 w-1.5 rounded-full bg-emerald-600"></span>
+                <span class="h-5 w-1.5 rounded-full bg-[#EAB308]"></span>
                 <h2 class="text-sm font-bold text-gray-800 uppercase tracking-wide">Leads Terbaru</h2>
             </div>
-            <a href="{{ route('admin.customers.index') }}" class="text-[11px] sm:text-xs text-emerald-600 hover:text-emerald-700 font-medium whitespace-nowrap">Lihat Semua &rarr;</a>
+            <a href="{{ route('admin.customers.index') }}" class="text-[11px] sm:text-xs text-gold-text hover:text-gold-text-strong font-medium whitespace-nowrap">Lihat Semua &rarr;</a>
         </div>
         <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
             <p class="px-4 sm:px-5 pt-3 text-[11px] text-gray-500 italic">10 leads terbaru</p>
             <div class="divide-y divide-gray-50" id="recentLeadsList">
                 @forelse($recentLeads as $c)
                 @php($badgeCls = [
-                    'baru' => 'bg-amber-500 text-white',
-                    'pelanggan' => 'bg-emerald-500 text-white',
+                    'baru' => 'bg-amber-500 text-[#1E1E1E] anm-pulse',
+                    'pelanggan' => 'bg-emerald-500 text-[#1E1E1E]',
                     'dihubungi' => 'bg-sky-500 text-white',
-                    'konversi' => 'bg-emerald-600 text-white',
+                    'konversi' => 'bg-emerald-600 text-[#1E1E1E]',
                     'batal' => 'bg-red-500 text-white',
                 ][$c['status']] ?? 'bg-gray-500 text-white')
-                <div class="flex items-center justify-between gap-3 px-3 sm:px-4 py-3">
+                <div class="anm-row flex items-center justify-between gap-3 px-3 sm:px-4 py-3">
                     <div class="min-w-0 flex-1">
                         <p class="text-sm font-semibold text-gray-900 truncate">{{ $c['nama'] }}</p>
                         <p class="mt-0.5 flex items-center gap-1.5 text-sm text-gray-700 truncate">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400 shrink-0"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500 shrink-0"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                             <span>{{ $c['no_hp'] }}@if(($c['counts'] ?? 1) > 1) &middot; dikirim {{ $c['counts'] }}x @endif</span>
                         </p>
                         @if(!empty($c['layanan']) || !empty($c['item']))
@@ -203,7 +223,7 @@
                     </div>
                 </div>
                 @empty
-                <div class="px-5 py-10 text-center text-gray-400">
+                <div class="px-5 py-10 text-center text-gray-500">
                     <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-2 block"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
                     <p class="text-sm">Belum ada leads pada periode ini.</p>
                 </div>
@@ -236,7 +256,7 @@
     function animateValue(el, start, target, duration) {
         if (!el) return;
         var startTime = null;
-        var dur = duration || 700;
+        var dur = duration || 800;
         function step(ts) {
             if (startTime === null) startTime = ts;
             var p = Math.min((ts - startTime) / dur, 1);
@@ -265,7 +285,7 @@
             if (!el) return;
             var info = cardValueTargets[id];
             if (!info) return;
-            animateValue(el, info.prev, info.target, 700);
+            animateValue(el, 0, info.target, 800);
         });
     }
 
@@ -281,7 +301,7 @@
     function updateDelta(id, pct, positive) {
         var el = document.getElementById(id);
         if (!el) return;
-        el.className = 'mt-2 text-xs font-semibold flex items-center gap-1 ' + (positive ? 'text-emerald-600' : 'text-red-500');
+        el.className = 'mt-2 text-xs font-semibold flex items-center gap-1 ' + (positive ? 'text-gold-text' : 'text-red-500');
         var up = positive ? 'm7 17 10-10' : 'm7 7 10 10';
         var tail = positive ? 'M9 7h8v8' : 'M9 17h8V9';
         el.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="' + up + '"/><path d="' + tail + '"/></svg> ' + pct + '% vs periode lalu';
@@ -290,8 +310,8 @@
     function highlightPeriod(period, hasCustom) {
         document.querySelectorAll('.period-btn').forEach(function (btn) {
             var active = !hasCustom && btn.dataset.period === period;
-            btn.className = 'period-btn px-3.5 py-1.5 text-xs lg:text-sm font-medium rounded-lg transition-colors '
-                + (active ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 shadow-sm');
+            btn.className = 'period-btn inline-flex items-center justify-center gap-1.5 leading-none w-full sm:w-auto px-2 lg:px-3.5 py-1.5 lg:py-2 text-xs lg:text-sm font-medium tracking-[0.01em] rounded-lg transition-colors '
+                + (active ? 'bg-gradient-to-r from-[#FFC94D] to-[#F5A623] text-[#1E1E1E]' : 'bg-white border border-gray-200/70 text-gray-500 hover:bg-[#FFF9EE] hover:text-gray-700 hover:border-[#F5A623]/30');
         });
     }
 
@@ -302,10 +322,10 @@
     }
 
     var STATUS_BADGE_COLORS = {
-        baru: 'bg-amber-500 text-white',
-        pelanggan: 'bg-emerald-500 text-white',
+        baru: 'bg-amber-500 text-[#1E1E1E] anm-pulse',
+        pelanggan: 'bg-emerald-500 text-[#1E1E1E]',
         dihubungi: 'bg-sky-500 text-white',
-        konversi: 'bg-emerald-600 text-white',
+        konversi: 'bg-emerald-600 text-[#1E1E1E]',
         batal: 'bg-red-500 text-white'
     };
     var STATUS_BADGE = {};
@@ -318,7 +338,7 @@
         if (!el) return;
         list = list || [];
         if (!list.length) {
-            el.innerHTML = '<div class="px-5 py-10 text-center text-gray-400"><svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-2 block"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><p class="text-sm">Belum ada leads pada periode ini.</p></div>';
+            el.innerHTML = '<div class="px-5 py-10 text-center text-gray-500"><svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-2 block"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><p class="text-sm">Belum ada leads pada periode ini.</p></div>';
             return;
         }
         var html = '';
@@ -328,11 +348,11 @@
             if (c.layanan || c.item) {
                 detail = '<p class="text-xs text-gray-500 truncate">' + esc(c.layanan || '') + (c.layanan && c.item ? ' - ' : '') + esc(c.item || '') + '</p>';
             }
-            html += '<div class="flex items-center justify-between gap-3 px-3 sm:px-4 py-3">'
+            html += '<div class="anm-row flex items-center justify-between gap-3 px-3 sm:px-4 py-3">'
                 + '<div class="min-w-0 flex-1">'
                 + '<p class="text-sm font-semibold text-gray-900 truncate">' + esc(c.nama) + '</p>'
                 + '<p class="mt-0.5 flex items-center gap-1.5 text-sm text-gray-700 truncate">'
-                + '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400 shrink-0"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'
+                + '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500 shrink-0"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'
                 + '<span>' + esc(c.no_hp) + (c.counts > 1 ? ' &middot; dikirim ' + c.counts + 'x' : '') + '</span>'
                 + '</p>'
                 + detail
@@ -346,55 +366,17 @@
                 + '</div></div>';
         });
         el.innerHTML = html;
-    }
-
-    function renderRecentLeadsLoading() {
-        var el = document.getElementById('recentLeadsList');
-        if (!el) return;
-        var html = '';
-        for (var i = 0; i < 4; i++) {
-            html += '<div class="flex items-center justify-between gap-3 px-3 sm:px-4 py-3">'
-                + '<div class="min-w-0 flex-1 space-y-2">'
-                + '<div class="h-3.5 w-32 skeleton-shimmer"></div>'
-                + '<div class="h-3 w-40 skeleton-shimmer opacity-70"></div>'
-                + '</div>'
-                + '<div class="h-5 w-16 skeleton-shimmer" style="border-radius:9999px"></div>'
-                + '</div>';
-        }
-        el.innerHTML = html;
+        el.querySelectorAll('.anm-row').forEach(function (row, i) {
+            setTimeout(function () { row.classList.add('anm-show'); }, i * 60);
+        });
     }
 
     var currentData = null;
-    var fetchBusy = false;
+    var fetchSeq = 0;
     var lastParams = null;
 
-    function setFilterBusy(value) {
-        fetchBusy = value;
-        document.querySelectorAll('.period-btn, #applyFilterBtn').forEach(function (el) {
-            el.disabled = value;
-            el.classList.toggle('opacity-60', value);
-            el.classList.toggle('pointer-events-none', value);
-        });
-        var apply = document.getElementById('applyFilterBtn');
-        if (apply) {
-            apply.innerHTML = value
-                ? '<svg class="animate-spin h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg><span>Memuat...</span>'
-                : '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg><span>Filter</span>';
-        }
-        var progress = document.getElementById('dashProgressBar');
-        if (progress) progress.classList.toggle('active', value);
-        var overlay = document.getElementById('dashLoadingOverlay');
-        if (overlay) overlay.classList.toggle('active', value);
-        var app = document.getElementById('dashboardApp');
-        if (app) app.classList.toggle('dash-dim', value);
-
-        if (value) renderRecentLeadsLoading();
-    }
-
     function dashboardFetch(params) {
-        if (fetchBusy) return;
-        var startAt = Date.now();
-        setFilterBusy(true);
+        var seq = ++fetchSeq;
         var url = '{{ route('admin.dashboard.data') }}?' + new URLSearchParams(params).toString();
         fetch(url)
             .then(function (r) {
@@ -406,6 +388,7 @@
                 return r.json();
             })
             .then(function (d) {
+                if (seq !== fetchSeq) return;
                 lastParams = params;
                 var qs = new URLSearchParams(params).toString();
                 history.replaceState(null, '', '{{ route('admin.dashboard') }}' + (qs ? '?' + qs : ''));
@@ -419,21 +402,12 @@
                 if (typeof Swal !== 'undefined') {
                     Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: 'Gagal memuat data dashboard', showConfirmButton: false, timer: 3000 });
                 }
-            })
-            .finally(function () {
-                var elapsed = Date.now() - startAt;
-                if (elapsed < 300) {
-                    setTimeout(function () { setFilterBusy(false); animateCardValuesFromPrev(); }, 300 - elapsed);
-                } else {
-                    setFilterBusy(false);
-                    animateCardValuesFromPrev();
-                }
             });
     }
 
     function updateDom(d) {
         currentData = d;
-        setText('summarySub', '· ' + d.periodLabel);
+        setText('summarySub', d.periodLabel);
 
         setText('infoFromDate', d.fromDate || '');
         setText('infoToDate', d.toDate || '');
@@ -445,7 +419,7 @@
         updateDelta('cardTrafficDelta', d.trafficChange, d.trafficChange >= 0);
 
         setText('cardLeadsLabel', 'Leads ' + d.periodLabel);
-        setText('cardLeadsHint', 'Orang dengan nomor HP unik — nomor sama menambah field counts · ' + d.periodLabelLower);
+        setText('cardLeadsHint', 'Orang dengan nomor HP unik, nomor sama menambah field counts · ' + d.periodLabelLower);
         setValueQuiet('cardLeadsValue', d.periodLeads);
         updateDelta('cardLeadsDelta', d.leadChange, d.leadChange >= 0);
 
@@ -470,13 +444,14 @@
         highlightPeriod(d.filter, d.hasCustomRange);
 
         renderRecentLeads(d.recentLeads);
+        animateCardValuesFromPrev();
 
         renderCharts(d);
     }
 
     var TREND_SERIES = [
         { label: 'Visitor', key: 'visitorChartData', color: '#1D4ED8' },
-        { label: 'Traffic', key: 'trafficChartData', color: '#C9A227' },
+        { label: 'Traffic', key: 'trafficChartData', color: '#E0A81C' },
         { label: 'Leads', key: 'leadChartData', color: '#0E9F6E' },
     ];
 
@@ -493,6 +468,7 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                animation: { duration: 800, easing: 'easeOutQuart' },
                 interaction: { mode: 'index', intersect: false },
                 plugins: {
                     legend: { display: false },
@@ -516,6 +492,7 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                animation: { duration: 800, easing: 'easeOutQuart' },
                 cutout: '68%',
                 plugins: {
                     legend: { display: false },
@@ -525,7 +502,7 @@
         };
     }
 
-    var SUMBER_PALETTE = ['#0E9F6E', '#1D4ED8', '#C9A227', '#7C3AED', '#64748B'];
+    var SUMBER_PALETTE = ['#0E9F6E', '#1D4ED8', '#E0A81C', '#7C3AED', '#64748B'];
 
     function renderSumberSummary(d) {
         var el = document.getElementById('sumberSummary');
@@ -565,7 +542,7 @@
 
     function emptyMessage(id, text) {
         var el = document.getElementById(id);
-        if (el) el.innerHTML = '<div class="flex flex-col items-center justify-center h-full py-10 text-center"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><p class="text-sm text-gray-400 max-w-xs">' + text + '</p></div>';
+        if (el) el.innerHTML = '<div class="flex flex-col items-center justify-center h-full py-10 text-center"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><p class="text-sm text-gray-500 max-w-xs">' + text + '</p></div>';
     }
 
     var chartInstances = {};
@@ -694,6 +671,18 @@
         animateCardValues(['cardTrafficValue', 'cardLeadsValue', 'cardServicesValue', 'cardVisitorValue', 'cardTotalTraffic', 'cardTotalLeads']);
 
         ensureChartAvailable(function () { renderCharts(currentData); });
+
+        setTimeout(function () {
+            document.querySelectorAll('.anm-wrap').forEach(function (el) { el.classList.add('anm-show'); });
+        }, 50);
+        setTimeout(function () {
+            document.querySelectorAll('.anm-card').forEach(function (el) { el.classList.add('anm-show'); });
+        }, 350);
+        setTimeout(function () {
+            document.querySelectorAll('.anm-row').forEach(function (el, i) {
+                setTimeout(function () { el.classList.add('anm-show'); }, i * 60);
+            });
+        }, 100);
 
         window.addEventListener('pageshow', function (e) {
             if (e.persisted) {

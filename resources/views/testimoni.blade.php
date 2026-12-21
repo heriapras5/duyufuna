@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Testimoni')
-@section('meta_description', 'Testimoni dan pengalaman nyata jamaah yang telah menggunakan layanan ' . ($globalSetting->website_name ?? 'DUYUFUNA') . '.')
+@section('meta_description', 'Testimoni dan pengalaman nyata jamaah yang telah menggunakan layanan ' . ($globalSetting->website_name ?? 'Zafar Group') . '.')
 
 @section('no_hero', true)
 
@@ -9,7 +9,7 @@
     <section class="px-4 md:px-6 lg:px-8 pt-5 pb-12 md:pt-8 md:pb-16 max-w-7xl mx-auto scroll-reveal">
         <div class="mb-6 md:mb-8 flex flex-wrap items-end justify-between gap-3">
             <div class="min-w-0">
-                <h1 class="font-serif text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900">{!! $globalSetting->testimoni_page_title ?? 'Apa Kata <span class="text-dark-green">Jamaah</span>?' !!}</h1>
+                <h1 class="font-serif text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900">{!! highlight_brand_text($globalSetting->testimoni_page_title ?? 'Apa Kata Jamaah?', 'Jamaah', 'text-dark-green') !!}</h1>
                 <p class="text-sm md:text-base text-gray-500 mt-1 max-w-2xl">{{ $globalSetting->testimoni_page_subtitle ?? 'Pengalaman nyata dari jamaah yang telah menggunakan layanan kami.' }}</p>
             </div>
         </div>
@@ -31,7 +31,7 @@
                     </a>
                     @else
                     <div class="relative w-full aspect-[3/4] rounded-xl border border-slate-200 bg-white flex items-center justify-center">
-                        <div class="w-14 h-14 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+                        <div class="w-14 h-14 rounded-xl bg-emerald-50 flex items-center justify-center text-gold-text">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                         </div>
                     </div>
@@ -53,10 +53,10 @@
         @else
         <div class="rounded-2xl border border-dashed border-gray-200 bg-gray-50/60 p-8 text-center">
             <div class="mx-auto w-16 h-16 mb-4 rounded-2xl bg-gradient-to-br from-gold/20 to-amber-500/20 flex items-center justify-center ring-1 ring-gold/20">
-                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E0A81C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             </div>
             <p class="text-gray-600 font-semibold">Belum ada testimoni.</p>
-            <p class="text-gray-400 text-sm mt-1">Testimoni jamaah akan tampil di sini setelah ditambahkan.</p>
+            <p class="text-gray-500 text-sm mt-1">Testimoni jamaah akan tampil di sini setelah ditambahkan.</p>
         </div>
         @endif
     </section>

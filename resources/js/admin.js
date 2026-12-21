@@ -8,7 +8,7 @@ const summernoteReady = Promise.all([
     import('summernote/dist/summernote-lite.min.js'),
     import('summernote/dist/lang/summernote-id-ID.min.js'),
 ]).then(() => {
-    // Plugin sudah menempel ke jQuery — tandai agar polling cepat selesai.
+    // Plugin sudah menempel ke jQuery, tandai agar polling cepat selesai.
     window.__summernoteLoaded = true;
 }).catch((e) => {
     console.error('summernote chunk load failed:', e);
@@ -92,7 +92,7 @@ summernoteReady.then(() => {
     });
 });
 
-// Tab/pane memakai x-show (display:none) — summernote tidak bisa diinisialisasi
+// Tab/pane memakai x-show (display:none), summernote tidak bisa diinisialisasi
 // saat tersembunyi. Tangani saat tab diklik/pane ditampilkan (settings mengirim
 // event 'resize' pada tiap perpindahan tab) dan saat elemen baru muncul di DOM.
 if (window.MutationObserver) {
@@ -110,7 +110,7 @@ if (window.MutationObserver) {
     });
 }
 
-// meta content adalah URL biasa (bukan JSON) — baca langsung sebagai string.
+// meta content adalah URL biasa (bukan JSON), baca langsung sebagai string.
 var STATUS_TOGGLE_URL = document.querySelector('meta[name="status-toggle-url"]')?.content || '';
 var CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.content || '';
 

@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'FAQ')
-@section('meta_description', 'Pertanyaan yang sering diajukan seputar layanan ' . ($globalSetting->website_name ?? 'DUYUFUNA') . '.')
+@section('meta_description', 'Pertanyaan yang sering diajukan seputar layanan ' . ($globalSetting->website_name ?? 'Zafar Group') . '.')
 
 @section('no_hero', true)
 @section('breadcrumb', 'FAQ')
@@ -17,11 +17,8 @@
             @foreach($faqs as $f)
             <div class="border border-gray-100 rounded-2xl overflow-hidden bg-white transition-all duration-300" x-data="{ open: false }" x-bind:class="open ? 'shadow-sm border-gold/30' : ''">
                 <button type="button" @click="open = !open" class="w-full flex items-center justify-between gap-4 p-5 md:p-6 text-left">
-                    <span class="flex items-center gap-3 font-bold text-slate-950 text-[15px] md:text-base leading-snug">
-                        <span class="w-8 h-8 shrink-0 rounded-lg bg-gradient-to-br from-gold/20 to-amber-500/20 flex items-center justify-center text-gold text-xs font-bold ring-1 ring-gold/20">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                        {{ $f->question }}
-                    </span>
-                    <span class="w-8 h-8 shrink-0 rounded-full bg-gray-50 flex items-center justify-center transition-transform duration-500 text-gray-500" x-bind:class="open ? 'rotate-180 text-gold' : ''">
+                    <span class="font-bold text-slate-950 text-[15px] md:text-base leading-snug">{{ $f->question }}</span>
+                    <span class="w-8 h-8 shrink-0 rounded-full bg-gray-50 flex items-center justify-center transition-transform duration-500 text-gray-500" x-bind:class="open ? 'rotate-180 text-gold-text' : ''">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                     </span>
                 </button>
@@ -36,7 +33,7 @@
         @else
         <div class="text-center py-16">
             <div class="mx-auto w-20 h-20 mb-4 rounded-2xl bg-gradient-to-br from-gold/20 to-amber-500/20 flex items-center justify-center ring-1 ring-gold/20">
-                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#E0A81C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg>
             </div>
             <p class="text-gray-500 font-medium">Belum ada pertanyaan yang sering diajukan.</p>
         </div>

@@ -36,4 +36,11 @@ class PageController extends Controller
 
         return view('faq', compact('faqs'));
     }
+
+    public function kontak()
+    {
+        $setting = Setting::first();
+
+        return view('kontak', compact('setting'));
+    }
 }

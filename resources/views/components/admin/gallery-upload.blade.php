@@ -47,7 +47,7 @@
         Upload Gambar
     </button>
     @if($hint)
-    <p class="text-xs text-gray-400 mt-1">{{ $hint }}</p>
+    <p class="text-xs text-gray-500 mt-1">{{ $hint }}</p>
     @endif
     <input type="file" x-ref="fileInput" name="{{ $name }}[]" multiple accept="image/*" class="hidden" @change="addFiles($event)">
 
