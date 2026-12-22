@@ -23,7 +23,10 @@ class CustomerController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
                   ->orWhere('no_hp', 'like', "%{$search}%")
-                  ->orWhere('alamat', 'like', "%{$search}%");
+                  ->orWhere('alamat', 'like', "%{$search}%")
+                  ->orWhere('sumber', 'like', "%{$search}%")
+                  ->orWhere('layanan', 'like', "%{$search}%")
+                  ->orWhere('item', 'like', "%{$search}%");
             });
         }
 
@@ -81,7 +84,7 @@ class CustomerController extends Controller
         $website = $setting?->website_name ?? config('app.name');
         $message = "Assalamu'alaikum {$customer->nama},\n"
             . "Terima kasih telah menghubungi {$website} untuk layanan "
-            . ($customer->sumber ?: 'kami') . ".\nAda yang bisa kami bantu?";
+            . ($customer->sumberContext() ?: 'kami') . ".\nAda yang bisa kami bantu?";
 
         $waUrl = $whatsapp->url($customer->no_hp, null, $message);
         $telUrl = 'tel:+' . preg_replace('/[^0-9]/', '', $customer->no_hp);

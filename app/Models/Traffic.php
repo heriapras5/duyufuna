@@ -30,4 +30,14 @@ class Traffic extends Model
     {
         return $this->belongsTo(Customer::class, 'no_hp', 'no_hp');
     }
+
+    public function contextLabel(string $separator = ' · '): ?string
+    {
+        $parts = array_values(array_filter(
+            [$this->category, $this->service, $this->item],
+            fn ($value) => filled($value)
+        ));
+
+        return $parts ? implode($separator, $parts) : null;
+    }
 }

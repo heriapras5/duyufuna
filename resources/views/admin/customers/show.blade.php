@@ -49,10 +49,10 @@
         <div class="min-w-0">
             <h2 class="text-xl font-bold text-gray-900 break-words">{{ $customer->nama }}</h2>
             <div class="flex items-center gap-2.5 mt-2 flex-wrap text-xs text-gray-500">
-                @if($customer->sumber)
-                <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-dark-green text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap">
+                @if($customer->sumberContext())
+                <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-dark-green text-[11px] font-semibold px-2.5 py-1 rounded-full" title="{{ $customer->sumberContext() }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                    {{ $customer->sumber }}
+                    {{ $customer->sumberContext() }}
                 </span>
                 @endif
                 <span class="inline-flex items-center gap-1.5">
@@ -85,8 +85,16 @@
                     </dd>
                 </div>
                 <div>
-                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Sumber</dt>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Kategori Layanan</dt>
                     <dd class="mt-1 text-sm text-gray-700">{{ $customer->sumber ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Layanan</dt>
+                    <dd class="mt-1 text-sm text-gray-700">{{ $customer->layanan ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Item</dt>
+                    <dd class="mt-1 text-sm text-gray-700">{{ $customer->item ?? '-' }}</dd>
                 </div>
                 <div>
                     <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Tanggal Rekam</dt>

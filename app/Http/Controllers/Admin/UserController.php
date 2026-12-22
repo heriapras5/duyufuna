@@ -31,20 +31,20 @@ class UserController extends Controller
             abort(403);
         }
 
+        // Super Admin berdiri sendiri — tidak dapat dibuat lewat form Tambah Pengguna.
+        if ($request->input('role') === 'super_admin') {
+            return back()->withInput()->with('error', 'Role Super Admin berdiri sendiri dan tidak dapat ditambahkan lewat form ini.');
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'username' => 'required|string|max:255|unique:users',
             'email' => 'required|email|unique:users',
             'password' => 'required|string|min:8',
-            // Form hanya mengirim role='admin'; proteksi lapis kedua di model/controller.
-            'role' => 'required|in:admin,super_admin',
         ]);
 
-        // Super Admin berdiri sendiri — tidak dapat dibuat lewat form Tambah Pengguna.
-        if ($validated['role'] === 'super_admin') {
-            return back()->withInput()->with('error', 'Role Super Admin berdiri sendiri dan tidak dapat ditambahkan lewat form ini.');
-        }
-
+        // Paksa role selalu 'admin' agar tidak bisa dimanipulasi dari request.
+        $validated['role'] = 'admin';
         $validated['password'] = bcrypt($validated['password']);
         $validated['is_admin'] = true;
 
@@ -67,22 +67,21 @@ class UserController extends Controller
             abort(403);
         }
 
+        // Super Admin tidak boleh dipromosikan lewat form Edit tanpa terkecuali.
+        if (!$user->isSuperAdmin() && $request->input('role') === 'super_admin') {
+            return back()->withInput()->with('error', 'Role Super Admin berdiri sendiri dan hanya ada 1 akun; tidak dapat dibuat lewat form ini.');
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'username' => 'required|string|max:255|unique:users,username,' . $user->id,
             'email' => 'required|email|unique:users,email,' . $user->id,
             'password' => 'nullable|string|min:8',
-            'role' => 'nullable|in:admin,super_admin',
         ]);
 
-        // Super Admin tidak boleh didemosi/promosikan lewat form Edit:
-        //  - Jika target adalah SA → role dipaksa tetap 'super_admin' (SA tidak bisa diturunkan ke admin).
-        //  - Jika target bukan SA dan form mencoba membuat SA → ditolak karena SA berdiri sendiri.
-        if ($user->isSuperAdmin()) {
-            $validated['role'] = 'super_admin';
-        } elseif (($validated['role'] ?? '') === 'super_admin' && User::superAdminExists()) {
-            return back()->withInput()->with('error', 'Role Super Admin berdiri sendiri dan hanya ada 1 akun; tidak dapat dibuat lewat form ini.');
-        }
+        // Role dikunci sesuai role asal: SA tidak bisa diturunkan, dan
+        // role akun lain tidak bisa diubah/di-null-kan lewat request.
+        $validated['role'] = $user->isSuperAdmin() ? 'super_admin' : $user->role;
 
         if ($request->filled('password')) {
             $validated['password'] = bcrypt($validated['password']);

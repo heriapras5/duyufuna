@@ -36,6 +36,7 @@ class TrafficController extends Controller
                 }
                 $q->orWhere('category', 'like', "%{$search}%")
                   ->orWhere('service', 'like', "%{$search}%")
+                  ->orWhere('item', 'like', "%{$search}%")
                   ->orWhere('menu', 'like', "%{$search}%")
                   ->orWhere('url', 'like', "%{$search}%");
             });

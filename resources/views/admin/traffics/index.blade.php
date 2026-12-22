@@ -53,7 +53,7 @@
             <x-admin.th class="min-w-[130px]">Tanggal</x-admin.th>
             <x-admin.th class="min-w-[200px]">Nama</x-admin.th>
             <x-admin.th class="min-w-[150px]">No WhatsApp</x-admin.th>
-            <x-admin.th class="min-w-[130px]">Sumber</x-admin.th>
+            <x-admin.th class="min-w-[160px]">Sumber / Layanan</x-admin.th>
             <x-admin.th class="min-w-[100px]">Device</x-admin.th>
             <x-admin.th class="min-w-[100px]">Status</x-admin.th>
             <x-admin.th class="text-right sticky-col min-w-[52px]">Aksi</x-admin.th>
@@ -68,8 +68,9 @@
         </x-admin.td>
         <x-admin.td><span class="text-[13px] text-gray-600 tabular-nums whitespace-nowrap">{{ $t->no_hp }}</span></x-admin.td>
         <x-admin.td>
-            @if($t->category)
-            <span class="inline-flex items-center bg-emerald-50 text-dark-green text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap">{{ $t->category }}</span>
+            @php $sumber = $t->contextLabel(); @endphp
+            @if($sumber)
+            <span class="inline-flex items-center bg-emerald-50 text-dark-green text-[11px] font-semibold px-2.5 py-1 rounded-full" title="{{ $sumber }}">{{ $sumber }}</span>
             @else
             <span class="text-gray-500 text-sm">-</span>
             @endif
@@ -103,7 +104,7 @@
             <x-admin.th class="min-w-[160px]">Waktu</x-admin.th>
             <x-admin.th class="min-w-[240px]">Halaman</x-admin.th>
             <x-admin.th class="min-w-[120px]">Menu</x-admin.th>
-            <x-admin.th class="min-w-[150px]">Kategori / Layanan</x-admin.th>
+            <x-admin.th class="min-w-[220px]">Kategori / Layanan</x-admin.th>
             <x-admin.th class="min-w-[90px]">Device</x-admin.th>
             <x-admin.th class="min-w-[160px]">Referrer</x-admin.th>
             <x-admin.th class="min-w-[110px]">IP</x-admin.th>
@@ -119,8 +120,9 @@
         </x-admin.td>
         <x-admin.td><span class="text-[13px] text-gray-600 whitespace-nowrap">{{ $t->menu ?? '-' }}</span></x-admin.td>
         <x-admin.td>
-            @if($t->category || $t->service)
-            <span class="text-[13px] text-gray-600">{{ $t->category ?? '-' }}{{ $t->service ? ' · ' . $t->service : '' }}</span>
+            @php $konteks = $t->contextLabel(); @endphp
+            @if($konteks)
+            <span class="text-[13px] text-gray-600" title="{{ $konteks }}">{{ $konteks }}</span>
             @else
             <span class="text-gray-500 text-sm">-</span>
             @endif

@@ -6,7 +6,7 @@
     $statusList = \App\Models\Customer::STATUSES;
 @endphp
 
-<x-admin.search route="admin.customers.index" placeholder="Cari nama, nomor, alamat...">
+<x-admin.search route="admin.customers.index" placeholder="Cari nama, nomor, alamat, layanan...">
     <x-slot:filters>
         <select name="status" class="admin-input bg-white w-auto">
             <option value="">Semua Status</option>
@@ -55,7 +55,7 @@
                 </a>
             </x-admin.th>
             <x-admin.th>Alamat</x-admin.th>
-            <x-admin.th>Sumber</x-admin.th>
+            <x-admin.th>Sumber / Layanan</x-admin.th>
             <x-admin.th>
                 <a href="{{ request()->fullUrlWithQuery(['sort' => 'status', 'dir' => request('sort') === 'status' && request('dir', 'desc') === 'desc' ? 'asc' : 'desc']) }}" class="inline-flex items-center gap-1 hover:text-gold-text-strong transition">
                     Status
@@ -85,8 +85,9 @@
             </div>
         </x-admin.td>
         <x-admin.td>
-            @if($c->sumber)
-            <span class="inline-flex items-center bg-emerald-50 text-dark-green text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap">{{ $c->sumber }}</span>
+            @php $sumber = $c->sumberContext(); @endphp
+            @if($sumber)
+            <span class="inline-flex items-center bg-emerald-50 text-dark-green text-[11px] font-semibold px-2.5 py-1 rounded-full" title="{{ $sumber }}">{{ $sumber }}</span>
             @else
             <span class="text-gray-500 text-sm">-</span>
             @endif

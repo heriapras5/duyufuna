@@ -2,21 +2,23 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\ArticleCategory;
-use App\Models\Category;
-use App\Models\Service;
 use App\Models\Traffic;
+use App\Services\TrafficContextResolver;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class LogTraffic
 {
+    public function __construct(private TrafficContextResolver $resolver)
+    {
+    }
+
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
 
-        if (!$this->shouldLog($request)) {
+        if (!$this->shouldLog($request, $response)) {
             return $response;
         }
 
@@ -29,9 +31,13 @@ class LogTraffic
         return $response;
     }
 
-    protected function shouldLog(Request $request): bool
+    protected function shouldLog(Request $request, Response $response): bool
     {
         if (!$request->isMethod('GET')) {
+            return false;
+        }
+
+        if ($response->getStatusCode() >= 400) {
             return false;
         }
 
@@ -40,6 +46,10 @@ class LogTraffic
         }
 
         if (str_starts_with($request->path(), 'login') || $request->path() === 'up' || $request->path() === 'sitemap.xml') {
+            return false;
+        }
+
+        if ($request->is('robots.txt')) {
             return false;
         }
 
@@ -56,8 +66,9 @@ class LogTraffic
 
         $routeName = $route->getName() ?? $request->path();
 
-        $menu = $this->resolveMenu($routeName, $route);
-        [$category, $service] = $this->resolveServiceContext($routeName, $route);
+        $context = $route->getName()
+            ? $this->resolver->resolveRoute($route->getName(), $route->parameters())
+            : $this->resolver->resolveUrl($request->fullUrl());
 
         $userAgent = $request->userAgent() ?? '';
         $device = 'Desktop';
@@ -79,9 +90,10 @@ class LogTraffic
 
         Traffic::create([
             'route_name' => $routeName,
-            'menu' => $menu,
-            'category' => $category,
-            'service' => $service,
+            'menu' => $context['menu'],
+            'category' => $context['category'],
+            'service' => $context['service'],
+            'item' => $context['item'],
             'url' => $request->fullUrl(),
             'referrer' => $request->headers->get('referer'),
             'ip' => $request->ip(),
@@ -89,70 +101,5 @@ class LogTraffic
             'device' => $device,
             'is_lead' => false,
         ]);
-    }
-
-    protected function resolveServiceContext(string $routeName, $route): array
-    {
-        return match ($routeName) {
-            'service.detail' => $this->serviceContext($route),
-            'category.service' => $this->serviceContext($route, 'service'),
-            'category.show' => $this->categoryContext($route),
-            default => [null, null],
-        };
-    }
-
-    protected function serviceContext($route, string $param = 'slug'): array
-    {
-        $service = Service::where('slug', $route->parameter($param))->with('category')->first();
-
-        if (!$service) {
-            return [null, null];
-        }
-
-        return [$service->category?->name, $service->title];
-    }
-
-    protected function categoryContext($route): array
-    {
-        $category = Category::where('slug', $route->parameter('slug'))->first();
-
-        return [$category?->name, null];
-    }
-
-    protected function resolveMenu(string $routeName, $route): ?string
-    {
-        return match ($routeName) {
-            'home' => 'Beranda',
-            'services.index' => 'Layanan',
-            'articles.index' => 'Artikel',
-            'articles.show' => 'Artikel',
-            'articles.category' => $this->articleCategoryName($route),
-            'pages.tentang' => 'Tentang Kami',
-            'pages.galeri' => 'Galeri',
-            'pages.testimoni' => 'Testimoni',
-            'pages.faq' => 'FAQ',
-            'category.show' => $this->categoryName($route),
-            'service.detail' => $this->serviceCategoryName($route),
-            'category.service' => $this->serviceCategoryName($route, 'service'),
-            default => ucwords(str_replace(['.', '-', '_'], ' ', $routeName)),
-        };
-    }
-
-    protected function categoryName($route): ?string
-    {
-        $category = Category::where('slug', $route->parameter('slug'))->first();
-        return $category?->name;
-    }
-
-    protected function serviceCategoryName($route, string $param = 'slug'): ?string
-    {
-        $service = Service::where('slug', $route->parameter($param))->with('category')->first();
-        return $service?->category?->name;
-    }
-
-    protected function articleCategoryName($route): ?string
-    {
-        $category = ArticleCategory::where('slug', $route->parameter('slug'))->first();
-        return $category?->name;
     }
 }

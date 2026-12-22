@@ -38,4 +38,14 @@ class Customer extends Model
     {
         return $this->hasMany(CustomerStatusHistory::class)->oldest('id');
     }
+
+    public function sumberContext(string $separator = ' · '): ?string
+    {
+        $parts = array_values(array_filter(
+            [$this->sumber, $this->layanan, $this->item],
+            fn ($value) => filled($value)
+        ));
+
+        return $parts ? implode($separator, $parts) : null;
+    }
 }

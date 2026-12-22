@@ -30,15 +30,29 @@
                 </div>
             </div>
 
-            <p class="admin-section-title mb-4">Status</p>
+            <p class="admin-section-title mb-4">Status &amp; Sumber</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                 <x-admin.select name="status" label="Status" :options="$statusList" :selected="$customer->status" />
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Sumber</label>
+                    <label class="block text-sm font-medium text-gray-700">Kategori Layanan</label>
                     <div class="mt-1.5 flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-500">
                         {{ $customer->sumber ?? '-' }}
                     </div>
                     <p class="text-xs text-gray-500 mt-1">Kategori layanan (baca saja).</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Layanan</label>
+                    <div class="mt-1.5 flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-500">
+                        {{ $customer->layanan ?? '-' }}
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Grup layanan yang dipilih (baca saja).</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Item</label>
+                    <div class="mt-1.5 flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-500">
+                        {{ $customer->item ?? '-' }}
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Item spesifik yang dipilih (baca saja).</p>
                 </div>
             </div>
 
