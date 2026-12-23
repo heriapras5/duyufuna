@@ -35,7 +35,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                 <x-admin.select name="status" label="Status" :options="$statusList" :selected="$customer->status" />
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Kategori Layanan</label>
+                    <label class="block text-sm font-medium text-gray-700">Kategori</label>
                     <div class="mt-1.5 flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-500">
                         {{ $context['sumber'] ?? '-' }}
                     </div>

@@ -87,12 +87,10 @@ class DashboardController extends Controller
         $visitsBySumber = [];
         Traffic::where('is_lead', true)
             ->whereBetween('created_at', [$from, $to])
-            ->selectRaw('category, count(*) as total')
-            ->groupBy('category')
             ->get()
-            ->each(function ($row) use (&$visitsBySumber) {
-                $label = $row->category && trim($row->category) !== '' ? $row->category : 'Tanpa Kategori';
-                $visitsBySumber[$label] = (int) $row->total;
+            ->each(function ($traffic) use (&$visitsBySumber) {
+                $label = $traffic->categoryLabel() ?: 'Tanpa Kategori';
+                $visitsBySumber[$label] = ($visitsBySumber[$label] ?? 0) + 1;
             });
         arsort($visitsBySumber);
         $visitsBySumberLabels = array_keys($visitsBySumber);

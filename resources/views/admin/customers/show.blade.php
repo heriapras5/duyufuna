@@ -86,7 +86,7 @@
                     </dd>
                 </div>
                 <div>
-                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Kategori Layanan</dt>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Kategori</dt>
                     <dd class="mt-1 text-sm text-gray-700">{{ $context['sumber'] ?? '-' }}</dd>
                 </div>
                 <div>

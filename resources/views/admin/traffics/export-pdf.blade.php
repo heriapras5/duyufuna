@@ -54,7 +54,7 @@
     <table class="summary-bar">
         <tr>
             <td>Total: <strong>{{ $traffics->count() }}</strong> data</td>
-            <td>Kategori Layanan · Layanan · Item</td>
+            <td>Kategori · Layanan · Item</td>
         </tr>
     </table>
 
@@ -77,7 +77,7 @@
                 <th>Waktu</th>
                 <th>Nama</th>
                 <th>No WhatsApp</th>
-                <th>Kategori Layanan</th>
+                <th>Kategori</th>
                 <th>Layanan</th>
                 <th>Item</th>
                 <th>Asal Kunjungan</th>

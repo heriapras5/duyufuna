@@ -46,7 +46,7 @@ class TrafficExport implements FromCollection, WithHeadings, WithMapping, WithSt
 
     public function headings(): array
     {
-        return ['No', 'Waktu', 'Nama', 'No. Handphone', 'Kategori Layanan', 'Layanan', 'Item', 'Asal Kunjungan', 'Device', 'Status'];
+        return ['No', 'Waktu', 'Nama', 'No. Handphone', 'Kategori', 'Layanan', 'Item', 'Asal Kunjungan', 'Device', 'Status'];
     }
 
     public function map($traffic): array

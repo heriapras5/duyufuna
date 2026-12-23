@@ -92,6 +92,9 @@ class Traffic extends Model
             (string) $this->category,
             (string) $this->service,
             (string) $this->item,
+            (string) $this->no_hp,
+            (string) $this->ip,
+            (string) $this->created_at,
             $this->is_lead ? '1' : '0',
         ]);
 
@@ -165,6 +168,58 @@ class Traffic extends Model
             }
         }
 
+        // Lead: lengkapi dari data Customer mentah dan kunjungan terakhir dengan IP sama.
+        if ($isLead) {
+            if (blank($context['category']) || blank($context['service']) || blank($context['item'])) {
+                $customer = filled($this->no_hp)
+                    ? Customer::where('no_hp', $this->no_hp)->orderByDesc('id')->first()
+                    : null;
+
+                if ($customer) {
+                    foreach ([
+                        'category' => $customer->sumber,
+                        'service' => $customer->layanan,
+                        'item' => $customer->item,
+                    ] as $field => $value) {
+                        if (blank($context[$field]) && filled($value) && !self::isLegacyLabel($value)) {
+                            $context[$field] = trim((string) $value);
+                        }
+                    }
+                }
+            }
+
+            if ((blank($context['category']) || blank($context['item'])) && filled($this->ip)) {
+                $query = static::query()
+                    ->where('is_lead', false)
+                    ->where('ip', $this->ip)
+                    ->where(function ($candidateQuery) {
+                        $candidateQuery->whereNotNull('category')
+                            ->orWhere('url', 'like', '%/detail/%')
+                            ->orWhere('url', 'like', '%/category/%')
+                            ->orWhere('url', 'like', '%/service/%');
+                    });
+
+                if ($this->created_at) {
+                    $query->whereBetween('created_at', [
+                        $this->created_at->copy()->subMinutes(30),
+                        $this->created_at,
+                    ]);
+                }
+
+                $previous = $query->orderByDesc('created_at')->orderByDesc('id')->first();
+
+                if ($previous && $previous->id !== $this->id) {
+                    $previousContext = $previous->resolvedContext();
+
+                    foreach (['category', 'service', 'item'] as $field) {
+                        if (blank($context[$field]) && filled($previousContext[$field] ?? null)) {
+                            $context[$field] = $previousContext[$field];
+                        }
+                    }
+                }
+            }
+        }
+
         if (blank($context['menu'])) {
             $context['menu'] = $context['category'] ?: null;
         }
@@ -177,6 +232,26 @@ class Traffic extends Model
         $this->resolvedContextCache = $context;
 
         return $context;
+    }
+
+    public function categoryLabel(): ?string
+    {
+        $context = $this->resolvedContext();
+
+        return filled($context['category'])
+            ? $context['category']
+            : (filled($context['service']) ? $context['service'] : null);
+    }
+
+    public function serviceItemLabel(string $separator = ' · '): ?string
+    {
+        $context = $this->resolvedContext();
+        $parts = array_values(array_filter(
+            [$context['service'], $context['item']],
+            fn ($value) => filled($value)
+        ));
+
+        return $parts ? implode($separator, $parts) : null;
     }
 
     public function contextLabel(string $separator = ' · '): ?string

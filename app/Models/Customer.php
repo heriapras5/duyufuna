@@ -104,6 +104,26 @@ class Customer extends Model
         return $context;
     }
 
+    public function categoryLabel(): ?string
+    {
+        $context = $this->resolvedContext();
+
+        return filled($context['sumber'])
+            ? $context['sumber']
+            : (filled($context['layanan']) ? $context['layanan'] : null);
+    }
+
+    public function serviceItemLabel(string $separator = ' · '): ?string
+    {
+        $context = $this->resolvedContext();
+        $parts = array_values(array_filter(
+            [$context['layanan'], $context['item']],
+            fn ($value) => filled($value)
+        ));
+
+        return $parts ? implode($separator, $parts) : null;
+    }
+
     public function sumberContext(string $separator = ' · '): ?string
     {
         $context = $this->resolvedContext();

@@ -55,7 +55,8 @@
                 </a>
             </x-admin.th>
             <x-admin.th>Alamat</x-admin.th>
-            <x-admin.th>Sumber / Layanan</x-admin.th>
+            <x-admin.th>Kategori</x-admin.th>
+            <x-admin.th>Layanan / Item</x-admin.th>
             <x-admin.th>
                 <a href="{{ request()->fullUrlWithQuery(['sort' => 'status', 'dir' => request('sort') === 'status' && request('dir', 'desc') === 'desc' ? 'asc' : 'desc']) }}" class="inline-flex items-center gap-1 hover:text-gold-text-strong transition">
                     Status
@@ -85,9 +86,17 @@
             </div>
         </x-admin.td>
         <x-admin.td>
-            @php $sumber = $c->sumberContext(); @endphp
-            @if($sumber)
-            <span class="inline-flex items-center bg-emerald-50 text-dark-green text-[11px] font-semibold px-2.5 py-1 rounded-full" title="{{ $sumber }}">{{ $sumber }}</span>
+            @php $kategori = $c->categoryLabel(); @endphp
+            @if($kategori)
+            <span class="inline-flex items-center bg-emerald-50 text-dark-green text-[11px] font-semibold px-2.5 py-1 rounded-full" title="{{ $c->sumberContext() }}">{{ $kategori }}</span>
+            @else
+            <span class="text-gray-500 text-sm">-</span>
+            @endif
+        </x-admin.td>
+        <x-admin.td>
+            @php $detail = $c->serviceItemLabel(); @endphp
+            @if($detail)
+            <span class="text-[13px] text-gray-600" title="{{ $c->sumberContext() }}">{{ $detail }}</span>
             @else
             <span class="text-gray-500 text-sm">-</span>
             @endif
@@ -107,7 +116,7 @@
     @php
         $isFiltering = collect(['search', 'status', 'date_from', 'date_to'])->contains(fn($n) => request()->filled($n));
     @endphp
-    <x-admin.empty-state :colspan="8" :message="$isFiltering ? 'Data tidak ditemukan.' : 'Belum ada data lead.'" />
+    <x-admin.empty-state :colspan="9" :message="$isFiltering ? 'Data tidak ditemukan.' : 'Belum ada data lead.'" />
     @endforelse
     <x-slot:footer>
         <div class="flex flex-wrap items-center justify-between gap-3">

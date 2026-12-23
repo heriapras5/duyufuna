@@ -46,7 +46,7 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
 
     public function headings(): array
     {
-        return ['No', 'Nama', 'No. Handphone', 'Kategori Layanan', 'Layanan', 'Item', 'Alamat', 'Status', 'Tanggal Rekam'];
+        return ['No', 'Nama', 'No. Handphone', 'Kategori', 'Layanan', 'Item', 'Alamat', 'Status', 'Tanggal Rekam'];
     }
 
     public function map($lead): array

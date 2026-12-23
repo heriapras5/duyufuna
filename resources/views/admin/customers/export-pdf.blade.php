@@ -54,7 +54,7 @@
     <table class="summary-bar">
         <tr>
             <td>Total: <strong>{{ $customers->count() }}</strong> lead</td>
-            <td>Kategori Layanan · Layanan · Item</td>
+            <td>Kategori · Layanan · Item</td>
         </tr>
     </table>
 
@@ -75,7 +75,7 @@
                 <th>No</th>
                 <th>Nama</th>
                 <th>No WhatsApp</th>
-                <th>Kategori Layanan</th>
+                <th>Kategori</th>
                 <th>Layanan</th>
                 <th>Item</th>
                 <th>Alamat</th>

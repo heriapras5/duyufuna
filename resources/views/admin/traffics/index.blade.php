@@ -53,7 +53,8 @@
             <x-admin.th class="min-w-[130px]">Tanggal</x-admin.th>
             <x-admin.th class="min-w-[200px]">Nama</x-admin.th>
             <x-admin.th class="min-w-[150px]">No WhatsApp</x-admin.th>
-            <x-admin.th class="min-w-[160px]">Sumber / Layanan</x-admin.th>
+            <x-admin.th class="min-w-[110px]">Kategori</x-admin.th>
+            <x-admin.th class="min-w-[180px]">Layanan / Item</x-admin.th>
             <x-admin.th class="min-w-[100px]">Device</x-admin.th>
             <x-admin.th class="min-w-[100px]">Status</x-admin.th>
             <x-admin.th class="text-right sticky-col min-w-[52px]">Aksi</x-admin.th>
@@ -68,9 +69,17 @@
         </x-admin.td>
         <x-admin.td><span class="text-[13px] text-gray-600 tabular-nums whitespace-nowrap">{{ $t->no_hp }}</span></x-admin.td>
         <x-admin.td>
-            @php $sumber = $t->contextLabel(); @endphp
-            @if($sumber)
-            <span class="inline-flex items-center bg-emerald-50 text-dark-green text-[11px] font-semibold px-2.5 py-1 rounded-full" title="{{ $sumber }}">{{ $sumber }}</span>
+            @php $kategori = $t->categoryLabel(); @endphp
+            @if($kategori)
+            <span class="inline-flex items-center bg-emerald-50 text-dark-green text-[11px] font-semibold px-2.5 py-1 rounded-full" title="{{ $t->contextLabel() }}">{{ $kategori }}</span>
+            @else
+            <span class="text-gray-500 text-sm">-</span>
+            @endif
+        </x-admin.td>
+        <x-admin.td>
+            @php $detail = $t->serviceItemLabel(); @endphp
+            @if($detail)
+            <span class="text-[13px] text-gray-600" title="{{ $t->contextLabel() }}">{{ $detail }}</span>
             @else
             <span class="text-gray-500 text-sm">-</span>
             @endif
@@ -90,7 +99,7 @@
     @php
         $isFiltering = collect(['search', 'status', 'device', 'date_from', 'date_to'])->contains(fn($n) => request()->filled($n));
     @endphp
-    <x-admin.empty-state :colspan="8" :message="$isFiltering ? 'Data tidak ditemukan.' : 'Belum ada data lead events.'" />
+    <x-admin.empty-state :colspan="9" :message="$isFiltering ? 'Data tidak ditemukan.' : 'Belum ada data lead events.'" />
     @endforelse
     <x-slot:footer>
         <div>{{ $traffics->links('vendor.pagination.admin') }}</div>
@@ -104,7 +113,7 @@
             <x-admin.th class="min-w-[160px]">Waktu</x-admin.th>
             <x-admin.th class="min-w-[240px]">Halaman</x-admin.th>
             <x-admin.th class="min-w-[120px]">Menu</x-admin.th>
-            <x-admin.th class="min-w-[220px]">Kategori / Layanan</x-admin.th>
+            <x-admin.th class="min-w-[120px]">Kategori</x-admin.th>
             <x-admin.th class="min-w-[90px]">Device</x-admin.th>
             <x-admin.th class="min-w-[160px]">Referrer</x-admin.th>
             <x-admin.th class="min-w-[110px]">IP</x-admin.th>
@@ -120,9 +129,9 @@
         </x-admin.td>
         <x-admin.td><span class="text-[13px] text-gray-600 whitespace-nowrap">{{ $t->menuLabel() ?? '-' }}</span></x-admin.td>
         <x-admin.td>
-            @php $konteks = $t->contextLabel(); @endphp
-            @if($konteks)
-            <span class="text-[13px] text-gray-600" title="{{ $konteks }}">{{ $konteks }}</span>
+            @php $kategori = $t->categoryLabel(); @endphp
+            @if($kategori)
+            <span class="text-[13px] font-medium text-gray-700" title="{{ $t->contextLabel() }}">{{ $kategori }}</span>
             @else
             <span class="text-gray-500 text-sm">-</span>
             @endif
