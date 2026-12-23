@@ -316,6 +316,28 @@ class Traffic extends Model
         return $parts ? implode($separator, $parts) : null;
     }
 
+    public function menuGroupLabel(): ?string
+    {
+        $context = $this->resolvedContext();
+        $label = trim((string) (
+            filled($context['service'])
+                ? $context['service']
+                : ($context['category'] ?? '')
+        ));
+
+        if ($label === '') {
+            return null;
+        }
+
+        $pageLabel = trim((string) ($this->pageLabel() ?? ''));
+
+        if ($pageLabel !== '' && mb_strtolower($label) === mb_strtolower($pageLabel)) {
+            return null;
+        }
+
+        return $label;
+    }
+
     public function menuLabel(): ?string
     {
         $context = $this->resolvedContext();

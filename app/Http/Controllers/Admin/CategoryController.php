@@ -46,7 +46,8 @@ class CategoryController extends Controller
         ]);
 
         $validated['slug'] = app(SlugService::class)->make($validated['name'], 'categories');
-        $validated['page_type'] = $validated['page_type'] ?? 'cards';
+        $validated['page_type'] = Category::lockedPageTypeForSlug($validated['slug'])
+            ?? ($validated['page_type'] ?? 'cards');
         $validated['is_catalog'] = $validated['page_type'] === 'catalog';
         $validated['description'] = HtmlNormalizer::clean($validated['description'] ?? null);
         $validated['sort'] ??= Category::max('sort') + 1;
@@ -99,7 +100,8 @@ class CategoryController extends Controller
         ]);
 
         $validated['slug'] = app(SlugService::class)->make($validated['name'], 'categories', $category->id);
-        $validated['page_type'] = $validated['page_type'] ?? $category->pageType();
+        $validated['page_type'] = Category::lockedPageTypeForSlug($validated['slug'])
+            ?? ($validated['page_type'] ?? $category->pageType());
         $validated['is_catalog'] = $validated['page_type'] === 'catalog';
         $validated['description'] = HtmlNormalizer::clean($validated['description'] ?? null);
         $validated['sort'] ??= Category::max('sort') + 1;

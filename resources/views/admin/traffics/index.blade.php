@@ -143,7 +143,7 @@
             <span class="block text-[13px] text-gray-700 truncate max-w-[280px]">{{ $pageLabel ?: '-' }}</span>
             @endif
         </x-admin.td>
-        <x-admin.td><span class="text-[13px] text-gray-600 whitespace-nowrap">{{ $t->menuLabel() ?? '-' }}</span></x-admin.td>
+        <x-admin.td><span class="text-[13px] text-gray-600 whitespace-nowrap">{{ $t->menuGroupLabel() ?? '-' }}</span></x-admin.td>
         <x-admin.td>
             @php $kategori = $t->categoryLabel(); @endphp
             @if($kategori)

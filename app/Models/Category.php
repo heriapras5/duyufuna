@@ -68,9 +68,30 @@ class Category extends Model
         return $this->slug === 'penukaran-uang';
     }
 
+    public const LOCKED_PAGE_TYPES = [
+        'visa' => 'catalog',
+        'fotografer' => 'form',
+        'penukaran-uang' => 'form',
+    ];
+
+    public static function lockedPageTypeForSlug(?string $slug): ?string
+    {
+        return self::LOCKED_PAGE_TYPES[$slug ?? ''] ?? null;
+    }
+
+    public function isPageTypeLocked(): bool
+    {
+        return $this->lockedPageType() !== null;
+    }
+
+    public function lockedPageType(): ?string
+    {
+        return self::lockedPageTypeForSlug($this->slug);
+    }
+
     public function pageType(): string
     {
-        return $this->page_type ?: 'cards';
+        return $this->lockedPageType() ?? ($this->page_type ?: 'cards');
     }
 
     public function groupLabel(): string

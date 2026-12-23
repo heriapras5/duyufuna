@@ -145,6 +145,7 @@ class TrafficContextTest extends TestCase
             ->assertSee('Hotel')
             ->assertSee('Mekkah · Swissotel Al Maqam')
             ->assertSee('>Swissotel Al Maqam</a>', false)
+            ->assertSee('>Mekkah</span>', false)
             ->assertDontSee('>http://localhost/detail/swissotel-al-maqam</a>', false);
 
         $this->actingAs($admin)
@@ -196,6 +197,43 @@ class TrafficContextTest extends TestCase
 
         $this->assertSame('Visa Umroh Individu', $lead->pageLabel());
         $this->assertSame('https://duyufuna.com/detail/visa-umroh-individu', $lead->pageUrl());
+    }
+
+    public function test_traffic_menu_group_is_distinct_from_page_label_and_category(): void
+    {
+        $this->seedVisa();
+        [, , $hotelItem] = $this->seedHotel();
+
+        $visa = new Traffic([
+            'route_name' => 'detail.show',
+            'url' => 'http://localhost/detail/visa-umroh-individu',
+            'is_lead' => false,
+        ]);
+
+        $this->assertSame('Visa Umroh Individu', $visa->pageLabel());
+        $this->assertSame('Visa Umroh', $visa->menuGroupLabel());
+        $this->assertSame('Visa', $visa->categoryLabel());
+
+        $hotel = new Traffic([
+            'route_name' => 'detail.show',
+            'url' => 'http://localhost/detail/' . $hotelItem->slug,
+            'is_lead' => false,
+        ]);
+
+        $this->assertSame('Swissotel Al Maqam', $hotel->pageLabel());
+        $this->assertSame('Mekkah', $hotel->menuGroupLabel());
+        $this->assertSame('Hotel', $hotel->categoryLabel());
+
+        $contact = new Traffic([
+            'route_name' => 'pages.kontak',
+            'menu' => 'Kontak',
+            'url' => 'http://localhost/kontak',
+            'is_lead' => false,
+        ]);
+
+        $this->assertSame('Kontak', $contact->pageLabel());
+        $this->assertNull($contact->menuGroupLabel());
+        $this->assertNull($contact->categoryLabel());
     }
 
     public function test_leads_table_shows_source_page_name_from_referrer(): void
@@ -323,7 +361,8 @@ class TrafficContextTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.traffics.index'));
 
         $response->assertOk()
-            ->assertSee('Hotel Swissotel Al Maqam')
+            ->assertSee('>Swissotel Al Maqam</a>', false)
+            ->assertSee('>Mekkah</span>', false)
             ->assertSee('Hotel · Mekkah · Swissotel Al Maqam')
             ->assertDontSee('Detail Layanan');
     }
