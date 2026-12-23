@@ -38,6 +38,7 @@
                     @endif
                 </a>
             </x-admin.th>
+            <x-admin.th>Halaman</x-admin.th>
             <x-admin.th>
                 <a href="{{ request()->fullUrlWithQuery(['sort' => 'nama', 'dir' => request('sort') === 'nama' && request('dir', 'desc') === 'desc' ? 'asc' : 'desc']) }}" class="inline-flex items-center gap-1 hover:text-gold-text-strong transition">
                     Nama
@@ -72,6 +73,16 @@
     <tr class="border-b border-gray-50 transition">
         <x-admin.td class="text-center text-sm text-gray-500 tabular-nums">{{ $customers->firstItem() + $loop->index }}</x-admin.td>
         <x-admin.td class="text-[13px] text-gray-600 whitespace-nowrap tabular-nums">{{ $c->created_at->format('d/m/Y') }}</x-admin.td>
+        <x-admin.td>
+            @php $pageLabel = $c->pageLabel(); $pageUrl = $c->pageUrl(); @endphp
+            @if($pageLabel && $pageUrl)
+            <a href="{{ $pageUrl }}" target="_blank" rel="noopener" class="block text-[13px] font-medium text-gray-800 hover:text-gold-text-strong truncate max-w-[200px]" title="{{ $pageLabel }}">{{ $pageLabel }}</a>
+            @elseif($pageLabel)
+            <span class="block text-[13px] text-gray-700 truncate max-w-[200px]" title="{{ $pageLabel }}">{{ $pageLabel }}</span>
+            @else
+            <span class="text-gray-500 text-sm">-</span>
+            @endif
+        </x-admin.td>
         <x-admin.td>
             <div class="min-w-0">
                 <span class="font-medium text-gray-900 text-sm block truncate">{{ $c->nama }}</span>
@@ -116,7 +127,7 @@
     @php
         $isFiltering = collect(['search', 'status', 'date_from', 'date_to'])->contains(fn($n) => request()->filled($n));
     @endphp
-    <x-admin.empty-state :colspan="9" :message="$isFiltering ? 'Data tidak ditemukan.' : 'Belum ada data lead.'" />
+    <x-admin.empty-state :colspan="10" :message="$isFiltering ? 'Data tidak ditemukan.' : 'Belum ada data lead.'" />
     @endforelse
     <x-slot:footer>
         <div class="flex flex-wrap items-center justify-between gap-3">

@@ -51,6 +51,7 @@
         <tr>
             <x-admin.th class="w-10 text-center">No</x-admin.th>
             <x-admin.th class="min-w-[130px]">Tanggal</x-admin.th>
+            <x-admin.th class="min-w-[150px]">Halaman</x-admin.th>
             <x-admin.th class="min-w-[200px]">Nama</x-admin.th>
             <x-admin.th class="min-w-[150px]">No WhatsApp</x-admin.th>
             <x-admin.th class="min-w-[110px]">Kategori</x-admin.th>
@@ -64,6 +65,16 @@
     <tr class="border-b border-gray-50 transition">
         <x-admin.td class="text-center text-sm text-gray-500 tabular-nums">{{ $traffics->firstItem() + $loop->index }}</x-admin.td>
         <x-admin.td class="text-[13px] text-gray-600 whitespace-nowrap tabular-nums">{{ $t->created_at->format('d/m/Y H:i') }}</x-admin.td>
+        <x-admin.td>
+            @php $pageLabel = $t->pageLabel(); $pageUrl = $t->pageUrl(); @endphp
+            @if($pageLabel && $pageUrl)
+            <a href="{{ $pageUrl }}" target="_blank" rel="noopener" class="block text-[13px] font-medium text-gray-800 hover:text-gold-text-strong truncate max-w-[220px]" title="{{ $pageLabel }}">{{ $pageLabel }}</a>
+            @elseif($pageLabel)
+            <span class="block text-[13px] text-gray-700 truncate max-w-[220px]" title="{{ $pageLabel }}">{{ $pageLabel }}</span>
+            @else
+            <span class="text-gray-500 text-sm">-</span>
+            @endif
+        </x-admin.td>
         <x-admin.td>
             <span class="block font-medium text-gray-900 text-sm truncate max-w-[240px]" title="{{ $t->nama }}">{{ $t->nama }}</span>
         </x-admin.td>
@@ -99,7 +110,7 @@
     @php
         $isFiltering = collect(['search', 'status', 'device', 'date_from', 'date_to'])->contains(fn($n) => request()->filled($n));
     @endphp
-    <x-admin.empty-state :colspan="9" :message="$isFiltering ? 'Data tidak ditemukan.' : 'Belum ada data lead events.'" />
+    <x-admin.empty-state :colspan="10" :message="$isFiltering ? 'Data tidak ditemukan.' : 'Belum ada data lead events.'" />
     @endforelse
     <x-slot:footer>
         <div>{{ $traffics->links('vendor.pagination.admin') }}</div>
@@ -115,7 +126,7 @@
             <x-admin.th class="min-w-[120px]">Menu</x-admin.th>
             <x-admin.th class="min-w-[120px]">Kategori</x-admin.th>
             <x-admin.th class="min-w-[90px]">Device</x-admin.th>
-            <x-admin.th class="min-w-[160px]">Referrer</x-admin.th>
+            <x-admin.th class="min-w-[160px]">Asal Kunjungan</x-admin.th>
             <x-admin.th class="min-w-[110px]">IP</x-admin.th>
             <x-admin.th class="text-right sticky-col min-w-[52px]">Aksi</x-admin.th>
         </tr>
@@ -125,7 +136,12 @@
         <x-admin.td class="text-center text-sm text-gray-500 tabular-nums">{{ $traffics->firstItem() + $loop->index }}</x-admin.td>
         <x-admin.td class="text-[13px] text-gray-600 whitespace-nowrap tabular-nums">{{ $t->created_at->format('d/m/Y H:i') }}</x-admin.td>
         <x-admin.td>
-            <a href="{{ $t->url }}" target="_blank" rel="noopener" class="block text-[13px] font-medium text-gray-800 hover:text-gold-text-strong truncate max-w-[280px]" title="{{ $t->url }}">{{ $t->url }}</a>
+            @php $pageLabel = $t->pageLabel(); $pageUrl = $t->pageUrl(); @endphp
+            @if($pageUrl)
+            <a href="{{ $pageUrl }}" target="_blank" rel="noopener" class="block text-[13px] font-medium text-gray-800 hover:text-gold-text-strong truncate max-w-[280px]" title="{{ $pageLabel ?: $pageUrl }}">{{ $pageLabel ?: '-' }}</a>
+            @else
+            <span class="block text-[13px] text-gray-700 truncate max-w-[280px]">{{ $pageLabel ?: '-' }}</span>
+            @endif
         </x-admin.td>
         <x-admin.td><span class="text-[13px] text-gray-600 whitespace-nowrap">{{ $t->menuLabel() ?? '-' }}</span></x-admin.td>
         <x-admin.td>
@@ -139,7 +155,7 @@
         <x-admin.td><span class="text-[13px] text-gray-600 whitespace-nowrap">{{ $t->device ?? '-' }}</span></x-admin.td>
         <x-admin.td>
             @if($t->referrer)
-            <span class="block text-[12px] text-gray-500 truncate max-w-[220px]" title="{{ $t->referrer }}">{{ $t->referrer }}</span>
+            <a href="{{ $t->referrer }}" target="_blank" rel="noopener" class="block text-[12px] text-gray-500 hover:text-gold-text-strong truncate max-w-[220px]" title="{{ $t->referrer }}">{{ $t->referrer }}</a>
             @else
             <span class="text-gray-500 text-sm">-</span>
             @endif

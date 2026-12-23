@@ -139,18 +139,24 @@ class TrafficContextTest extends TestCase
             ->get(route('admin.traffics.index'))
             ->assertOk()
             ->assertSee('Kategori')
+            ->assertSee('Asal Kunjungan')
             ->assertDontSee('Kategori / Layanan')
+            ->assertDontSee('>Referrer<', false)
             ->assertSee('Hotel')
-            ->assertSee('Mekkah · Swissotel Al Maqam');
+            ->assertSee('Mekkah · Swissotel Al Maqam')
+            ->assertSee('>Swissotel Al Maqam</a>', false)
+            ->assertDontSee('>http://localhost/detail/swissotel-al-maqam</a>', false);
 
         $this->actingAs($admin)
             ->get(route('admin.traffics.index', ['type' => 'leads']))
             ->assertOk()
+            ->assertSee('Halaman')
             ->assertSee('Hotel · Mekkah · Swissotel Al Maqam');
 
         $this->actingAs($admin)
             ->get(route('admin.customers.index'))
             ->assertOk()
+            ->assertSee('Halaman')
             ->assertSee('Mekkah · Swissotel Al Maqam')
             ->assertDontSee('Sumber / Layanan');
 
@@ -159,6 +165,80 @@ class TrafficContextTest extends TestCase
             ->assertOk()
             ->assertSee('Swissotel Al Maqam')
             ->assertSee('Mekkah');
+    }
+
+    public function test_page_label_uses_human_page_names_instead_of_raw_urls(): void
+    {
+        $resolver = app(TrafficContextResolver::class);
+
+        $this->assertSame('Beranda', $resolver->resolvePageLabel('https://duyufuna.com/'));
+        $this->assertSame('Kontak', $resolver->resolvePageLabel('https://duyufuna.com/kontak'));
+        $this->assertSame('Visa Umroh Group', $resolver->resolvePageLabel('https://duyufuna.com/detail/visa-umroh-group'));
+
+        $this->seedVisa();
+        $this->assertSame('Visa Umroh Individu', $resolver->resolvePageLabel('https://duyufuna.com/detail/visa-umroh-individu'));
+
+        $traffic = new Traffic([
+            'route_name' => 'detail.show',
+            'url' => 'https://duyufuna.com/detail/visa-umroh-individu',
+            'is_lead' => false,
+        ]);
+
+        $this->assertSame('Visa Umroh Individu', $traffic->pageLabel());
+        $this->assertSame('https://duyufuna.com/detail/visa-umroh-individu', $traffic->pageUrl());
+
+        $lead = new Traffic([
+            'route_name' => 'customer.store',
+            'url' => 'https://duyufuna.com/customer',
+            'referrer' => 'https://duyufuna.com/detail/visa-umroh-individu',
+            'is_lead' => true,
+        ]);
+
+        $this->assertSame('Visa Umroh Individu', $lead->pageLabel());
+        $this->assertSame('https://duyufuna.com/detail/visa-umroh-individu', $lead->pageUrl());
+    }
+
+    public function test_leads_table_shows_source_page_name_from_referrer(): void
+    {
+        $this->seedVisa();
+
+        $lead = Traffic::create([
+            'route_name' => 'customer.store',
+            'menu' => 'Visa',
+            'category' => 'Visa',
+            'service' => 'Visa Umroh',
+            'item' => 'Visa Umroh Individu',
+            'url' => 'https://duyufuna.com/customer',
+            'referrer' => 'https://duyufuna.com/detail/visa-umroh-individu',
+            'nama' => 'Budi',
+            'no_hp' => '08123456789',
+            'device' => 'Desktop',
+            'is_lead' => true,
+            'status' => 'baru',
+        ]);
+
+        Customer::create([
+            'nama' => 'Budi',
+            'no_hp' => '08123456789',
+            'status' => 'baru',
+            'sumber' => 'Visa',
+            'layanan' => 'Visa Umroh',
+            'item' => 'Visa Umroh Individu',
+        ]);
+
+        $admin = User::factory()->create(['role' => 'admin', 'is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.customers.index'))
+            ->assertOk()
+            ->assertSee('Halaman')
+            ->assertSee('>Visa Umroh Individu</a>', false)
+            ->assertDontSee('>https://duyufuna.com/detail/visa-umroh-individu</a>', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.traffics.index', ['type' => 'leads']))
+            ->assertOk()
+            ->assertSee('>Visa Umroh Individu</a>', false);
     }
 
     public function test_visa_detail_and_contact_page_log_clean_labels(): void
@@ -418,6 +498,7 @@ class TrafficContextTest extends TestCase
 
         $this->assertStringContainsString('Data Traffic', $trafficHtml);
         $this->assertStringContainsString('Visa Umroh Individu', $trafficHtml);
+        $this->assertStringContainsString('Halaman', $trafficHtml);
         $this->assertStringContainsString('badge-amber', $trafficHtml);
         $this->assertStringNotContainsString('Form Konsultasi', $trafficHtml);
         $this->assertStringNotContainsString('Konsultasi', $trafficHtml);
@@ -440,6 +521,8 @@ class TrafficContextTest extends TestCase
 
         $this->assertStringContainsString('Data Leads', $leadsHtml);
         $this->assertStringContainsString('Siti Aminah', $leadsHtml);
+        $this->assertStringContainsString('Halaman', $leadsHtml);
+        $this->assertStringContainsString('Visa Umroh Individu', $leadsHtml);
         $this->assertStringContainsString('badge-green', $leadsHtml);
         $this->assertStringNotContainsString('Form Konsultasi', $leadsHtml);
     }
@@ -465,10 +548,12 @@ class TrafficContextTest extends TestCase
         $this->assertSame('Data Traffic', $trafficSheet->getCell('A1')->getValue());
         $this->assertStringContainsString('Diekspor pada', (string) $trafficSheet->getCell('A2')->getValue());
         $this->assertSame('No', $trafficSheet->getCell('A3')->getValue());
-        $this->assertSame('Kategori', $trafficSheet->getCell('E3')->getValue());
+        $this->assertSame('Kategori', $trafficSheet->getCell('F3')->getValue());
+        $this->assertSame('Halaman', $trafficSheet->getCell('C3')->getValue());
         $this->assertSame(1, $trafficSheet->getCell('A4')->getValue());
-        $this->assertSame('Visa Umroh Individu', $trafficSheet->getCell('G4')->getValue());
-        $this->assertSame('Baru', $trafficSheet->getCell('J4')->getValue());
+        $this->assertSame('Visa Umroh Individu', $trafficSheet->getCell('C4')->getValue());
+        $this->assertSame('Visa Umroh Individu', $trafficSheet->getCell('H4')->getValue());
+        $this->assertSame('Baru', $trafficSheet->getCell('K4')->getValue());
         $this->assertSame('Total: 1 data', $trafficSheet->getCell('A5')->getValue());
         $this->assertSame('005C3B', strtoupper((string) $trafficSheet->getStyle('A3')->getFill()->getStartColor()->getRGB()));
 
@@ -487,10 +572,12 @@ class TrafficContextTest extends TestCase
         $this->assertSame('Data Leads', $leadsSheet->getTitle());
         $this->assertSame('Data Leads', $leadsSheet->getCell('A1')->getValue());
         $this->assertSame('No', $leadsSheet->getCell('A3')->getValue());
-        $this->assertSame('Kategori', $leadsSheet->getCell('D3')->getValue());
+        $this->assertSame('Kategori', $leadsSheet->getCell('F3')->getValue());
+        $this->assertSame('Halaman', $leadsSheet->getCell('C3')->getValue());
         $this->assertSame(1, $leadsSheet->getCell('A4')->getValue());
-        $this->assertSame('Siti Aminah', $leadsSheet->getCell('B4')->getValue());
-        $this->assertSame('Konversi', $leadsSheet->getCell('H4')->getValue());
+        $this->assertSame('Siti Aminah', $leadsSheet->getCell('D4')->getValue());
+        $this->assertSame('Visa Umroh Individu', $leadsSheet->getCell('C4')->getValue());
+        $this->assertSame('Konversi', $leadsSheet->getCell('J4')->getValue());
         $this->assertSame('Total: 1 lead', $leadsSheet->getCell('A5')->getValue());
     }
 

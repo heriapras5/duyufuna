@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Article;
 use App\Models\ArticleCategory;
 use App\Models\Category;
 use App\Models\Service;
@@ -105,6 +106,151 @@ class TrafficContextResolver
         return array_merge($this->emptyContext(), [
             'menu' => ucwords(str_replace(['-', '_'], ' ', $first)),
         ]);
+    }
+
+    /**
+     * Label halaman yang mudah dibaca dari URL, tanpa pernah menampilkan URL mentah.
+     */
+    public function resolvePageLabel(?string $url): ?string
+    {
+        if (!$url) {
+            return null;
+        }
+
+        $host = strtolower((string) (parse_url($url, PHP_URL_HOST) ?? ''));
+        $hostKey = preg_replace('/^www\./i', '', $host) ?? '';
+        $path = (string) (parse_url($url, PHP_URL_PATH) ?? '');
+        $segments = array_values(array_filter(explode('/', trim($path, '/')), fn ($segment) => $segment !== ''));
+        $first = $segments[0] ?? null;
+
+        $knownPrefixes = [
+            'detail', 'produk', 'category', 'service',
+            'articles', 'artikel', 'tentang-kami', 'galeri',
+            'testimoni', 'faq', 'kontak', 'services',
+        ];
+
+        $internalHosts = array_filter(array_map(
+            fn ($value) => strtolower(preg_replace('/^www\./i', '', (string) $value) ?? ''),
+            [
+                parse_url((string) config('app.url'), PHP_URL_HOST),
+                request()->getHost(),
+            ]
+        ));
+
+        $isExternal = $hostKey !== '' && !in_array($hostKey, $internalHosts, true);
+        $knownExternalLabel = $this->knownExternalHostLabel($hostKey);
+
+        if ($isExternal && $knownExternalLabel !== null && !in_array($first, $knownPrefixes, true)) {
+            return $knownExternalLabel;
+        }
+
+        if (empty($segments)) {
+            return self::MENU_LABELS['home'];
+        }
+
+        if ($isExternal && !in_array($first, $knownPrefixes, true)) {
+            return $knownExternalLabel ?: $hostKey;
+        }
+
+        if ($first === 'detail' || $first === 'produk') {
+            $context = $this->resolveUrl($url);
+
+            return $context['item'] ?: $this->humanizeSlug($segments[1] ?? null);
+        }
+
+        if ($first === 'category') {
+            $context = $this->resolveUrl($url);
+
+            if (count($segments) >= 3) {
+                return $context['service'] ?: $this->humanizeSlug($segments[2] ?? null);
+            }
+
+            return $context['category'] ?: $this->humanizeSlug($segments[1] ?? null);
+        }
+
+        if ($first === 'service') {
+            $context = $this->resolveUrl($url);
+
+            return $context['service'] ?: $this->humanizeSlug($segments[1] ?? null);
+        }
+
+        if ($first === 'articles') {
+            if (isset($segments[1])) {
+                $title = Article::where('slug', $segments[1])->value('title');
+
+                return $title ?: $this->humanizeSlug($segments[1]);
+            }
+
+            return self::MENU_LABELS['articles.index'];
+        }
+
+        if ($first === 'artikel' && ($segments[1] ?? null) === 'kategori') {
+            $slug = $segments[2] ?? null;
+            $name = $slug ? ArticleCategory::where('slug', $slug)->value('name') : null;
+
+            return $name ?: ($this->humanizeSlug($slug) ?: 'Artikel');
+        }
+
+        $staticLabels = [
+            'tentang-kami' => 'Tentang Kami',
+            'galeri' => 'Galeri Layanan',
+            'testimoni' => 'Testimoni',
+            'faq' => 'FAQ',
+            'kontak' => 'Kontak',
+            'services' => 'Layanan',
+        ];
+
+        if (isset($staticLabels[$first])) {
+            return $staticLabels[$first];
+        }
+
+        if ($first === 'artikel') {
+            return 'Artikel';
+        }
+
+        return $this->humanizeSlug(end($segments) ?: $first);
+    }
+
+    private function humanizeSlug(?string $slug): ?string
+    {
+        $slug = trim((string) $slug, '/');
+
+        if ($slug === '') {
+            return null;
+        }
+
+        $slug = preg_replace('/\.(html?|php)$/i', '', $slug) ?? $slug;
+        $text = ucwords(str_replace(['-', '_'], ' ', urldecode($slug)));
+
+        return trim($text) ?: null;
+    }
+
+    private function knownExternalHostLabel(string $host): ?string
+    {
+        $host = strtolower(preg_replace('/^www\./i', '', $host) ?? $host);
+
+        $known = [
+            'google.' => 'Google',
+            'instagram.com' => 'Instagram',
+            'facebook.com' => 'Facebook',
+            'm.facebook.com' => 'Facebook',
+            'wa.me' => 'WhatsApp',
+            'whatsapp.com' => 'WhatsApp',
+            'tiktok.com' => 'TikTok',
+            'youtube.com' => 'YouTube',
+            'twitter.com' => 'X',
+            'x.com' => 'X',
+            'bing.com' => 'Bing',
+            'duckduckgo.com' => 'DuckDuckGo',
+        ];
+
+        foreach ($known as $needle => $label) {
+            if (str_contains($host, rtrim($needle, '.'))) {
+                return $label;
+            }
+        }
+
+        return null;
     }
 
     private function emptyContext(): array

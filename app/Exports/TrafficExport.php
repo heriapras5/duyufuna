@@ -46,7 +46,7 @@ class TrafficExport implements FromCollection, WithHeadings, WithMapping, WithSt
 
     public function headings(): array
     {
-        return ['No', 'Waktu', 'Nama', 'No. Handphone', 'Kategori', 'Layanan', 'Item', 'Asal Kunjungan', 'Device', 'Status'];
+        return ['No', 'Waktu', 'Halaman', 'Nama', 'No. Handphone', 'Kategori', 'Layanan', 'Item', 'Asal Kunjungan', 'Device', 'Status'];
     }
 
     public function map($traffic): array
@@ -57,6 +57,7 @@ class TrafficExport implements FromCollection, WithHeadings, WithMapping, WithSt
         return [
             $this->rowNumber,
             $traffic->created_at->format('d/m/Y H:i'),
+            $traffic->pageLabel() ?: '-',
             $traffic->nama ?: '-',
             $traffic->no_hp ?: '-',
             $context['category'] ?: '-',
@@ -71,7 +72,7 @@ class TrafficExport implements FromCollection, WithHeadings, WithMapping, WithSt
     public function columnFormats(): array
     {
         return [
-            'D' => '@',
+            'E' => '@',
         ];
     }
 
@@ -80,14 +81,15 @@ class TrafficExport implements FromCollection, WithHeadings, WithMapping, WithSt
         return [
             'A' => 6,
             'B' => 18,
-            'C' => 26,
-            'D' => 18,
-            'E' => 20,
-            'F' => 26,
-            'G' => 30,
-            'H' => 40,
-            'I' => 12,
-            'J' => 14,
+            'C' => 28,
+            'D' => 26,
+            'E' => 18,
+            'F' => 20,
+            'G' => 26,
+            'H' => 30,
+            'I' => 40,
+            'J' => 12,
+            'K' => 14,
         ];
     }
 
@@ -117,51 +119,51 @@ class TrafficExport implements FromCollection, WithHeadings, WithMapping, WithSt
 
                 $sheet->setTitle('Data Traffic');
                 $sheet->freezePane('A' . self::FIRST_DATA_ROW);
-                $sheet->setAutoFilter('A' . self::HEADER_ROW . ':J' . self::HEADER_ROW);
+                $sheet->setAutoFilter('A' . self::HEADER_ROW . ':K' . self::HEADER_ROW);
 
-                $sheet->mergeCells('A' . self::TITLE_ROW . ':J' . self::TITLE_ROW);
+                $sheet->mergeCells('A' . self::TITLE_ROW . ':K' . self::TITLE_ROW);
                 $sheet->setCellValue('A' . self::TITLE_ROW, 'Data Traffic');
-                $sheet->getStyle('A' . self::TITLE_ROW . ':J' . self::TITLE_ROW)
+                $sheet->getStyle('A' . self::TITLE_ROW . ':K' . self::TITLE_ROW)
                     ->getFont()
                     ->setName('Calibri')
                     ->setBold(true)
                     ->setSize(15)
                     ->getColor()->setRGB('005C3B');
-                $sheet->getStyle('A' . self::TITLE_ROW . ':J' . self::TITLE_ROW)
+                $sheet->getStyle('A' . self::TITLE_ROW . ':K' . self::TITLE_ROW)
                     ->getAlignment()
                     ->setHorizontal(Alignment::HORIZONTAL_LEFT)
                     ->setVertical(Alignment::VERTICAL_CENTER);
                 $sheet->getRowDimension(self::TITLE_ROW)->setRowHeight(26);
 
-                $sheet->mergeCells('A' . self::SUBTITLE_ROW . ':J' . self::SUBTITLE_ROW);
+                $sheet->mergeCells('A' . self::SUBTITLE_ROW . ':K' . self::SUBTITLE_ROW);
                 $sheet->setCellValue(
                     'A' . self::SUBTITLE_ROW,
                     'Zafar Group Travel Umroh & Haji · Diekspor pada: ' . now()->format('d/m/Y H:i')
                 );
-                $sheet->getStyle('A' . self::SUBTITLE_ROW . ':J' . self::SUBTITLE_ROW)
+                $sheet->getStyle('A' . self::SUBTITLE_ROW . ':K' . self::SUBTITLE_ROW)
                     ->getFont()
                     ->setName('Calibri')
                     ->setItalic(true)
                     ->setSize(9)
                     ->getColor()->setRGB('6B7280');
-                $sheet->getStyle('A' . self::SUBTITLE_ROW . ':J' . self::SUBTITLE_ROW)
+                $sheet->getStyle('A' . self::SUBTITLE_ROW . ':K' . self::SUBTITLE_ROW)
                     ->getAlignment()
                     ->setHorizontal(Alignment::HORIZONTAL_LEFT)
                     ->setVertical(Alignment::VERTICAL_CENTER);
                 $sheet->getRowDimension(self::SUBTITLE_ROW)->setRowHeight(18);
 
                 $sheet->getRowDimension(self::HEADER_ROW)->setRowHeight(30);
-                $sheet->getStyle('A' . self::HEADER_ROW . ':J' . self::HEADER_ROW)
+                $sheet->getStyle('A' . self::HEADER_ROW . ':K' . self::HEADER_ROW)
                     ->getFont()
                     ->setName('Calibri')
                     ->setBold(true)
                     ->setSize(11)
                     ->getColor()->setRGB('FFFFFF');
-                $sheet->getStyle('A' . self::HEADER_ROW . ':J' . self::HEADER_ROW)
+                $sheet->getStyle('A' . self::HEADER_ROW . ':K' . self::HEADER_ROW)
                     ->getFill()
                     ->setFillType(Fill::FILL_SOLID)
                     ->getStartColor()->setRGB('005C3B');
-                $sheet->getStyle('A' . self::HEADER_ROW . ':J' . self::HEADER_ROW)
+                $sheet->getStyle('A' . self::HEADER_ROW . ':K' . self::HEADER_ROW)
                     ->getAlignment()
                     ->setHorizontal(Alignment::HORIZONTAL_CENTER)
                     ->setVertical(Alignment::VERTICAL_CENTER)
@@ -175,24 +177,24 @@ class TrafficExport implements FromCollection, WithHeadings, WithMapping, WithSt
                         ],
                     ],
                 ];
-                $sheet->getStyle('A' . self::HEADER_ROW . ':J' . $lastRow)->applyFromArray($borderStyle);
-                $sheet->getStyle('A' . self::HEADER_ROW . ':J' . self::HEADER_ROW)
+                $sheet->getStyle('A' . self::HEADER_ROW . ':K' . $lastRow)->applyFromArray($borderStyle);
+                $sheet->getStyle('A' . self::HEADER_ROW . ':K' . self::HEADER_ROW)
                     ->getBorders()
                     ->getBottom()
                     ->setBorderStyle(Border::BORDER_MEDIUM)
                     ->getColor()->setRGB('00452C');
 
                 if ($count > 0) {
-                    $sheet->getStyle('A' . self::FIRST_DATA_ROW . ':J' . $lastRow)
+                    $sheet->getStyle('A' . self::FIRST_DATA_ROW . ':K' . $lastRow)
                         ->getFont()
                         ->setName('Calibri')
                         ->setSize(10);
-                    $sheet->getStyle('A' . self::FIRST_DATA_ROW . ':J' . $lastRow)
+                    $sheet->getStyle('A' . self::FIRST_DATA_ROW . ':K' . $lastRow)
                         ->getAlignment()
                         ->setVertical(Alignment::VERTICAL_CENTER)
                         ->setWrapText(true);
 
-                    foreach (['A', 'B', 'I', 'J'] as $column) {
+                    foreach (['A', 'B', 'J', 'K'] as $column) {
                         $sheet->getStyle($column . self::FIRST_DATA_ROW . ':' . $column . $lastRow)
                             ->getAlignment()
                             ->setHorizontal(Alignment::HORIZONTAL_CENTER);
@@ -211,7 +213,7 @@ class TrafficExport implements FromCollection, WithHeadings, WithMapping, WithSt
 
                     foreach ($this->traffics as $traffic) {
                         if ($dataIndex % 2 === 0) {
-                            $sheet->getStyle('A' . $rowIndex . ':J' . $rowIndex)
+                            $sheet->getStyle('A' . $rowIndex . ':K' . $rowIndex)
                                 ->getFill()
                                 ->setFillType(Fill::FILL_SOLID)
                                 ->getStartColor()->setRGB('F8FAFC');
@@ -219,7 +221,7 @@ class TrafficExport implements FromCollection, WithHeadings, WithMapping, WithSt
 
                         $lines = 1;
                         $context = $traffic->resolvedContext();
-                        foreach (['C' => $traffic->nama, 'E' => $context['category'], 'F' => $context['service'], 'G' => $context['item'], 'H' => $traffic->referrer] as $column => $value) {
+                        foreach (['C' => $traffic->pageLabel(), 'D' => $traffic->nama, 'F' => $context['category'], 'G' => $context['service'], 'H' => $context['item'], 'I' => $traffic->referrer] as $column => $value) {
                             $perLine = max(8, $widths[$column] - 2);
                             $length = mb_strlen((string) ($value ?: '-'));
                             $lines = max($lines, (int) ceil($length / $perLine));
@@ -229,11 +231,11 @@ class TrafficExport implements FromCollection, WithHeadings, WithMapping, WithSt
                         $status = (string) $traffic->status;
                         if (isset($statusFills[$status])) {
                             [$fill, $textColor] = $statusFills[$status];
-                            $sheet->getStyle('J' . $rowIndex)
+                            $sheet->getStyle('K' . $rowIndex)
                                 ->getFill()
                                 ->setFillType(Fill::FILL_SOLID)
                                 ->getStartColor()->setRGB($fill);
-                            $sheet->getStyle('J' . $rowIndex)
+                            $sheet->getStyle('K' . $rowIndex)
                                 ->getFont()
                                 ->setBold(true)
                                 ->getColor()->setRGB($textColor);
@@ -245,22 +247,22 @@ class TrafficExport implements FromCollection, WithHeadings, WithMapping, WithSt
                 }
 
                 if ($count > 0) {
-                    $sheet->mergeCells('A' . $totalRow . ':J' . $totalRow);
+                    $sheet->mergeCells('A' . $totalRow . ':K' . $totalRow);
                     $sheet->setCellValue('A' . $totalRow, 'Total: ' . $count . ' data');
-                    $sheet->getStyle('A' . $totalRow . ':J' . $totalRow)
+                    $sheet->getStyle('A' . $totalRow . ':K' . $totalRow)
                         ->getFont()
                         ->setBold(true)
                         ->getColor()->setRGB('005C3B');
-                    $sheet->getStyle('A' . $totalRow . ':J' . $totalRow)
+                    $sheet->getStyle('A' . $totalRow . ':K' . $totalRow)
                         ->getAlignment()
                         ->setHorizontal(Alignment::HORIZONTAL_RIGHT)
                         ->setVertical(Alignment::VERTICAL_CENTER);
-                    $sheet->getStyle('A' . $totalRow . ':J' . $totalRow)
+                    $sheet->getStyle('A' . $totalRow . ':K' . $totalRow)
                         ->getBorders()
                         ->getTop()
                         ->setBorderStyle(Border::BORDER_MEDIUM)
                         ->getColor()->setRGB('005C3B');
-                    $sheet->getStyle('A' . $totalRow . ':J' . $totalRow)
+                    $sheet->getStyle('A' . $totalRow . ':K' . $totalRow)
                         ->getFill()
                         ->setFillType(Fill::FILL_SOLID)
                         ->getStartColor()->setRGB('F0FDF4');
@@ -274,7 +276,7 @@ class TrafficExport implements FromCollection, WithHeadings, WithMapping, WithSt
                 $pageSetup->setFitToHeight(0);
                 $pageSetup->setHorizontalCentered(true);
                 $pageSetup->setRowsToRepeatAtTopByStartAndEnd(self::TITLE_ROW, self::HEADER_ROW);
-                $pageSetup->setPrintArea('A1:J' . ($count > 0 ? $totalRow : $lastRow));
+                $pageSetup->setPrintArea('A1:K' . ($count > 0 ? $totalRow : $lastRow));
 
                 $sheet->getPageMargins()
                     ->setTop(0.5)

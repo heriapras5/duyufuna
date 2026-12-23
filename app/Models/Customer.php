@@ -22,6 +22,10 @@ class Customer extends Model
 
     private ?string $resolvedContextKey = null;
 
+    private ?Traffic $leadTrafficCache = null;
+
+    private ?string $leadTrafficKey = null;
+
     public const STATUSES = [
         'baru' => 'Baru',
         'pelanggan' => 'Pelanggan',
@@ -102,6 +106,53 @@ class Customer extends Model
         $this->resolvedContextCache = $context;
 
         return $context;
+    }
+
+    public function latestLeadTraffic(): ?Traffic
+    {
+        if (blank($this->no_hp)) {
+            return null;
+        }
+
+        if ($this->leadTrafficKey === $this->no_hp && $this->leadTrafficCache !== null) {
+            return $this->leadTrafficCache;
+        }
+
+        $this->leadTrafficKey = $this->no_hp;
+        $this->leadTrafficCache = Traffic::where('is_lead', true)
+            ->where('no_hp', $this->no_hp)
+            ->orderByDesc('id')
+            ->first();
+
+        return $this->leadTrafficCache;
+    }
+
+    public function pageUrl(): ?string
+    {
+        return $this->latestLeadTraffic()?->pageUrl();
+    }
+
+    public function pageLabel(): ?string
+    {
+        $traffic = $this->latestLeadTraffic();
+
+        if ($traffic) {
+            $label = $traffic->pageLabel();
+
+            if (filled($label)) {
+                return $label;
+            }
+        }
+
+        $context = $this->resolvedContext();
+
+        foreach (['item', 'layanan', 'sumber'] as $field) {
+            if (filled($context[$field] ?? null)) {
+                return $context[$field];
+            }
+        }
+
+        return null;
     }
 
     public function categoryLabel(): ?string

@@ -61,19 +61,21 @@
     <table class="data-table">
         <colgroup>
             <col style="width: 4%;">
-            <col style="width: 14%;">
-            <col style="width: 11%;">
-            <col style="width: 11%;">
-            <col style="width: 11%;">
+            <col style="width: 12%;">
             <col style="width: 13%;">
-            <col style="width: 18%;">
+            <col style="width: 11%;">
             <col style="width: 9%;">
-            <col style="width: 9%;">
+            <col style="width: 11%;">
+            <col style="width: 12%;">
+            <col style="width: 15%;">
+            <col style="width: 6%;">
+            <col style="width: 7%;">
         </colgroup>
         <thead>
             <tr>
                 <th>No</th>
                 <th>Nama</th>
+                <th>Halaman</th>
                 <th>No WhatsApp</th>
                 <th>Kategori</th>
                 <th>Layanan</th>
@@ -100,6 +102,7 @@
             <tr class="{{ $loop->even ? 'alt' : '' }}">
                 <td class="center">{{ $loop->iteration }}</td>
                 <td>{{ $c->nama ?: '-' }}</td>
+                <td>{{ $c->pageLabel() ?: '-' }}</td>
                 <td class="nowrap">{{ $c->no_hp ?: '-' }}</td>
                 <td>{{ $context['sumber'] ?: '-' }}</td>
                 <td>{{ $context['layanan'] ?: '-' }}</td>

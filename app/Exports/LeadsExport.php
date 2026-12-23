@@ -46,7 +46,7 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
 
     public function headings(): array
     {
-        return ['No', 'Nama', 'No. Handphone', 'Kategori', 'Layanan', 'Item', 'Alamat', 'Status', 'Tanggal Rekam'];
+        return ['No', 'Tanggal Rekam', 'Halaman', 'Nama', 'No. Handphone', 'Kategori', 'Layanan', 'Item', 'Alamat', 'Status'];
     }
 
     public function map($lead): array
@@ -56,6 +56,8 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
 
         return [
             $this->rowNumber,
+            $lead->created_at->format('d/m/Y'),
+            $lead->pageLabel() ?: '-',
             $lead->nama ?: '-',
             $lead->no_hp ?: '-',
             $context['sumber'] ?: '-',
@@ -63,14 +65,13 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
             $context['item'] ?: '-',
             $lead->alamat ?: '-',
             Customer::STATUSES[$lead->status] ?? ucfirst((string) $lead->status),
-            $lead->created_at->format('d/m/Y'),
         ];
     }
 
     public function columnFormats(): array
     {
         return [
-            'C' => '@',
+            'E' => '@',
         ];
     }
 
@@ -78,14 +79,15 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
     {
         return [
             'A' => 6,
-            'B' => 26,
-            'C' => 18,
-            'D' => 20,
-            'E' => 26,
-            'F' => 28,
-            'G' => 40,
-            'H' => 14,
-            'I' => 16,
+            'B' => 16,
+            'C' => 28,
+            'D' => 26,
+            'E' => 18,
+            'F' => 20,
+            'G' => 26,
+            'H' => 28,
+            'I' => 40,
+            'J' => 14,
         ];
     }
 
@@ -115,51 +117,51 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
 
                 $sheet->setTitle('Data Leads');
                 $sheet->freezePane('A' . self::FIRST_DATA_ROW);
-                $sheet->setAutoFilter('A' . self::HEADER_ROW . ':I' . self::HEADER_ROW);
+                $sheet->setAutoFilter('A' . self::HEADER_ROW . ':J' . self::HEADER_ROW);
 
-                $sheet->mergeCells('A' . self::TITLE_ROW . ':I' . self::TITLE_ROW);
+                $sheet->mergeCells('A' . self::TITLE_ROW . ':J' . self::TITLE_ROW);
                 $sheet->setCellValue('A' . self::TITLE_ROW, 'Data Leads');
-                $sheet->getStyle('A' . self::TITLE_ROW . ':I' . self::TITLE_ROW)
+                $sheet->getStyle('A' . self::TITLE_ROW . ':J' . self::TITLE_ROW)
                     ->getFont()
                     ->setName('Calibri')
                     ->setBold(true)
                     ->setSize(15)
                     ->getColor()->setRGB('005C3B');
-                $sheet->getStyle('A' . self::TITLE_ROW . ':I' . self::TITLE_ROW)
+                $sheet->getStyle('A' . self::TITLE_ROW . ':J' . self::TITLE_ROW)
                     ->getAlignment()
                     ->setHorizontal(Alignment::HORIZONTAL_LEFT)
                     ->setVertical(Alignment::VERTICAL_CENTER);
                 $sheet->getRowDimension(self::TITLE_ROW)->setRowHeight(26);
 
-                $sheet->mergeCells('A' . self::SUBTITLE_ROW . ':I' . self::SUBTITLE_ROW);
+                $sheet->mergeCells('A' . self::SUBTITLE_ROW . ':J' . self::SUBTITLE_ROW);
                 $sheet->setCellValue(
                     'A' . self::SUBTITLE_ROW,
                     'Zafar Group Travel Umroh & Haji · Diekspor pada: ' . now()->format('d/m/Y H:i')
                 );
-                $sheet->getStyle('A' . self::SUBTITLE_ROW . ':I' . self::SUBTITLE_ROW)
+                $sheet->getStyle('A' . self::SUBTITLE_ROW . ':J' . self::SUBTITLE_ROW)
                     ->getFont()
                     ->setName('Calibri')
                     ->setItalic(true)
                     ->setSize(9)
                     ->getColor()->setRGB('6B7280');
-                $sheet->getStyle('A' . self::SUBTITLE_ROW . ':I' . self::SUBTITLE_ROW)
+                $sheet->getStyle('A' . self::SUBTITLE_ROW . ':J' . self::SUBTITLE_ROW)
                     ->getAlignment()
                     ->setHorizontal(Alignment::HORIZONTAL_LEFT)
                     ->setVertical(Alignment::VERTICAL_CENTER);
                 $sheet->getRowDimension(self::SUBTITLE_ROW)->setRowHeight(18);
 
                 $sheet->getRowDimension(self::HEADER_ROW)->setRowHeight(30);
-                $sheet->getStyle('A' . self::HEADER_ROW . ':I' . self::HEADER_ROW)
+                $sheet->getStyle('A' . self::HEADER_ROW . ':J' . self::HEADER_ROW)
                     ->getFont()
                     ->setName('Calibri')
                     ->setBold(true)
                     ->setSize(11)
                     ->getColor()->setRGB('FFFFFF');
-                $sheet->getStyle('A' . self::HEADER_ROW . ':I' . self::HEADER_ROW)
+                $sheet->getStyle('A' . self::HEADER_ROW . ':J' . self::HEADER_ROW)
                     ->getFill()
                     ->setFillType(Fill::FILL_SOLID)
                     ->getStartColor()->setRGB('005C3B');
-                $sheet->getStyle('A' . self::HEADER_ROW . ':I' . self::HEADER_ROW)
+                $sheet->getStyle('A' . self::HEADER_ROW . ':J' . self::HEADER_ROW)
                     ->getAlignment()
                     ->setHorizontal(Alignment::HORIZONTAL_CENTER)
                     ->setVertical(Alignment::VERTICAL_CENTER)
@@ -173,24 +175,24 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
                         ],
                     ],
                 ];
-                $sheet->getStyle('A' . self::HEADER_ROW . ':I' . $lastRow)->applyFromArray($borderStyle);
-                $sheet->getStyle('A' . self::HEADER_ROW . ':I' . self::HEADER_ROW)
+                $sheet->getStyle('A' . self::HEADER_ROW . ':J' . $lastRow)->applyFromArray($borderStyle);
+                $sheet->getStyle('A' . self::HEADER_ROW . ':J' . self::HEADER_ROW)
                     ->getBorders()
                     ->getBottom()
                     ->setBorderStyle(Border::BORDER_MEDIUM)
                     ->getColor()->setRGB('00452C');
 
                 if ($count > 0) {
-                    $sheet->getStyle('A' . self::FIRST_DATA_ROW . ':I' . $lastRow)
+                    $sheet->getStyle('A' . self::FIRST_DATA_ROW . ':J' . $lastRow)
                         ->getFont()
                         ->setName('Calibri')
                         ->setSize(10);
-                    $sheet->getStyle('A' . self::FIRST_DATA_ROW . ':I' . $lastRow)
+                    $sheet->getStyle('A' . self::FIRST_DATA_ROW . ':J' . $lastRow)
                         ->getAlignment()
                         ->setVertical(Alignment::VERTICAL_CENTER)
                         ->setWrapText(true);
 
-                    foreach (['A', 'H', 'I'] as $column) {
+                    foreach (['A', 'B', 'J'] as $column) {
                         $sheet->getStyle($column . self::FIRST_DATA_ROW . ':' . $column . $lastRow)
                             ->getAlignment()
                             ->setHorizontal(Alignment::HORIZONTAL_CENTER);
@@ -209,7 +211,7 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
 
                     foreach ($this->leads as $lead) {
                         if ($dataIndex % 2 === 0) {
-                            $sheet->getStyle('A' . $rowIndex . ':I' . $rowIndex)
+                            $sheet->getStyle('A' . $rowIndex . ':J' . $rowIndex)
                                 ->getFill()
                                 ->setFillType(Fill::FILL_SOLID)
                                 ->getStartColor()->setRGB('F8FAFC');
@@ -217,7 +219,7 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
 
                         $lines = 1;
                         $context = $lead->resolvedContext();
-                        foreach (['B' => $lead->nama, 'D' => $context['sumber'], 'E' => $context['layanan'], 'F' => $context['item'], 'G' => $lead->alamat] as $column => $value) {
+                        foreach (['C' => $lead->pageLabel(), 'D' => $lead->nama, 'F' => $context['sumber'], 'G' => $context['layanan'], 'H' => $context['item'], 'I' => $lead->alamat] as $column => $value) {
                             $perLine = max(8, $widths[$column] - 2);
                             $length = mb_strlen((string) ($value ?: '-'));
                             $lines = max($lines, (int) ceil($length / $perLine));
@@ -227,11 +229,11 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
                         $status = (string) $lead->status;
                         if (isset($statusFills[$status])) {
                             [$fill, $textColor] = $statusFills[$status];
-                            $sheet->getStyle('H' . $rowIndex)
+                            $sheet->getStyle('J' . $rowIndex)
                                 ->getFill()
                                 ->setFillType(Fill::FILL_SOLID)
                                 ->getStartColor()->setRGB($fill);
-                            $sheet->getStyle('H' . $rowIndex)
+                            $sheet->getStyle('J' . $rowIndex)
                                 ->getFont()
                                 ->setBold(true)
                                 ->getColor()->setRGB($textColor);
@@ -243,22 +245,22 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
                 }
 
                 if ($count > 0) {
-                    $sheet->mergeCells('A' . $totalRow . ':I' . $totalRow);
+                    $sheet->mergeCells('A' . $totalRow . ':J' . $totalRow);
                     $sheet->setCellValue('A' . $totalRow, 'Total: ' . $count . ' lead');
-                    $sheet->getStyle('A' . $totalRow . ':I' . $totalRow)
+                    $sheet->getStyle('A' . $totalRow . ':J' . $totalRow)
                         ->getFont()
                         ->setBold(true)
                         ->getColor()->setRGB('005C3B');
-                    $sheet->getStyle('A' . $totalRow . ':I' . $totalRow)
+                    $sheet->getStyle('A' . $totalRow . ':J' . $totalRow)
                         ->getAlignment()
                         ->setHorizontal(Alignment::HORIZONTAL_RIGHT)
                         ->setVertical(Alignment::VERTICAL_CENTER);
-                    $sheet->getStyle('A' . $totalRow . ':I' . $totalRow)
+                    $sheet->getStyle('A' . $totalRow . ':J' . $totalRow)
                         ->getBorders()
                         ->getTop()
                         ->setBorderStyle(Border::BORDER_MEDIUM)
                         ->getColor()->setRGB('005C3B');
-                    $sheet->getStyle('A' . $totalRow . ':I' . $totalRow)
+                    $sheet->getStyle('A' . $totalRow . ':J' . $totalRow)
                         ->getFill()
                         ->setFillType(Fill::FILL_SOLID)
                         ->getStartColor()->setRGB('F0FDF4');
@@ -272,7 +274,7 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
                 $pageSetup->setFitToHeight(0);
                 $pageSetup->setHorizontalCentered(true);
                 $pageSetup->setRowsToRepeatAtTopByStartAndEnd(self::TITLE_ROW, self::HEADER_ROW);
-                $pageSetup->setPrintArea('A1:I' . ($count > 0 ? $totalRow : $lastRow));
+                $pageSetup->setPrintArea('A1:J' . ($count > 0 ? $totalRow : $lastRow));
 
                 $sheet->getPageMargins()
                     ->setTop(0.5)

@@ -234,6 +234,57 @@ class Traffic extends Model
         return $context;
     }
 
+    public function isLeadTraffic(): bool
+    {
+        return (bool) $this->is_lead || $this->route_name === 'customer.store';
+    }
+
+    public function pageUrl(): ?string
+    {
+        $url = $this->isLeadTraffic() ? $this->referrer : $this->url;
+
+        return filled($url) ? $url : null;
+    }
+
+    public function pageLabel(): ?string
+    {
+        $isLead = $this->isLeadTraffic();
+        $resolver = app(TrafficContextResolver::class);
+        $sourceUrl = $isLead ? $this->referrer : $this->url;
+
+        if (filled($sourceUrl)) {
+            $label = $resolver->resolvePageLabel($sourceUrl);
+
+            if (filled($label)) {
+                return $label;
+            }
+        }
+
+        if ($isLead) {
+            $context = $this->resolvedContext();
+
+            foreach (['item', 'service', 'category', 'menu'] as $field) {
+                if (filled($context[$field] ?? null)) {
+                    return $context[$field];
+                }
+            }
+
+            return null;
+        }
+
+        $label = $this->menuLabel();
+
+        if (filled($label)) {
+            return $label;
+        }
+
+        if (filled($this->referrer)) {
+            return $resolver->resolvePageLabel($this->referrer);
+        }
+
+        return null;
+    }
+
     public function categoryLabel(): ?string
     {
         $context = $this->resolvedContext();
