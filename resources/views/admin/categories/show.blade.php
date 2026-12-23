@@ -19,10 +19,12 @@
             Rute & Tarif
         </a>
         @endif
+        @if(! $category->isMoneyChanger())
         <a href="{{ route('admin.services.create', ['category_id' => $category->id]) }}" class="btn btn-primary btn-sm">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Tambah
         </a>
+        @endif
     </div>
 </div>
 
@@ -61,7 +63,7 @@
             </div>
             @endif
             <div class="mt-auto pt-4 border-t border-gray-50 flex items-center justify-end gap-1 shrink-0">
-                @if($isFormMode)
+                @if($isFormMode && ! $category->isMoneyChanger())
                 <a href="{{ route('admin.services.items', $svc) }}" title="{{ $category->itemLabel() }}"
                    class="p-2 rounded-lg hover:bg-emerald-50 text-gray-500 hover:text-gold-text-strong transition">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M21 3v6h-6"/><path d="M12 12l3-3"/></svg>

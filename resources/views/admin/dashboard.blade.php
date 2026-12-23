@@ -66,8 +66,8 @@
             </span>
             <div class="leading-tight min-w-0">
                 <span class="text-xs sm:text-sm font-semibold" id="infoFromDate">{{ $from->format('d M Y') }}</span>
-                <span class="mx-1.5 inline-block h-px w-1.5 align-middle bg-gray-400" aria-hidden="true"></span>
-                <span class="text-xs sm:text-sm font-semibold" id="infoToDate">{{ $to->format('d M Y') }}</span>
+                <span id="infoDateSeparator" class="mx-1.5 h-px w-1.5 align-middle bg-gray-400" style="display: {{ $isSingleDay ? 'none' : 'inline-block' }}" aria-hidden="true"></span>
+                <span class="text-xs sm:text-sm font-semibold {{ $isSingleDay ? 'hidden' : '' }}" id="infoToDate">{{ $to->format('d M Y') }}</span>
                 <div class="text-[10px] sm:text-[11px] text-gray-500 mt-0.5" id="infoPeriodLabel">{{ $hasCustomRange ? 'Periode Ini' : $periodLabel }}</div>
             </div>
             <span class="hidden lg:inline text-[10px] text-gray-500 italic ml-1 max-w-[200px] leading-tight">Gunakan filter di atas untuk mengubah rentang waktu tampilan data</span>
@@ -411,6 +411,13 @@
 
         setText('infoFromDate', d.fromDate || '');
         setText('infoToDate', d.toDate || '');
+        var singleDay = d.isSingleDay === true || (d.fromDateInput && d.fromDateInput === d.toDateInput);
+        var dateSeparator = document.getElementById('infoDateSeparator');
+        var toDateEl = document.getElementById('infoToDate');
+        if (dateSeparator) dateSeparator.style.display = singleDay ? 'none' : 'inline-block';
+        if (toDateEl) {
+            toDateEl.classList.toggle('hidden', singleDay);
+        }
         setText('infoPeriodLabel', d.hasCustomRange ? 'Periode Ini' : d.periodLabel);
 
         setText('cardTrafficLabel', 'Traffic ' + d.periodLabel);

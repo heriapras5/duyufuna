@@ -63,6 +63,11 @@ class Category extends Model
         return $this->slug === 'handling';
     }
 
+    public function isMoneyChanger(): bool
+    {
+        return $this->slug === 'penukaran-uang';
+    }
+
     public function pageType(): string
     {
         return $this->page_type ?: 'cards';

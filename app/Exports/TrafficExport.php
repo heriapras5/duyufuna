@@ -52,15 +52,16 @@ class TrafficExport implements FromCollection, WithHeadings, WithMapping, WithSt
     public function map($traffic): array
     {
         $this->rowNumber++;
+        $context = $traffic->resolvedContext();
 
         return [
             $this->rowNumber,
             $traffic->created_at->format('d/m/Y H:i'),
             $traffic->nama ?: '-',
             $traffic->no_hp ?: '-',
-            $traffic->category ?: '-',
-            $traffic->service ?: '-',
-            $traffic->item ?: '-',
+            $context['category'] ?: '-',
+            $context['service'] ?: '-',
+            $context['item'] ?: '-',
             $traffic->referrer ?: '-',
             $traffic->device ?: '-',
             Customer::STATUSES[$traffic->status] ?? ucfirst((string) $traffic->status),
@@ -217,7 +218,8 @@ class TrafficExport implements FromCollection, WithHeadings, WithMapping, WithSt
                         }
 
                         $lines = 1;
-                        foreach (['C' => $traffic->nama, 'E' => $traffic->category, 'F' => $traffic->service, 'G' => $traffic->item, 'H' => $traffic->referrer] as $column => $value) {
+                        $context = $traffic->resolvedContext();
+                        foreach (['C' => $traffic->nama, 'E' => $context['category'], 'F' => $context['service'], 'G' => $context['item'], 'H' => $traffic->referrer] as $column => $value) {
                             $perLine = max(8, $widths[$column] - 2);
                             $length = mb_strlen((string) ($value ?: '-'));
                             $lines = max($lines, (int) ceil($length / $perLine));

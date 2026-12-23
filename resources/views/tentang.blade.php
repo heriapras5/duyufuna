@@ -9,6 +9,9 @@
     @php
         $aboutImage = $setting->about_image ?? null;
         if (!$aboutImage && $setting->about_banner) $aboutImage = $setting->about_banner;
+
+        $pageTitle = trim((string) ($setting->about_title ?? '')) ?: 'Tentang Kami';
+        $pageTitleLower = mb_strtolower($pageTitle);
     @endphp
 
     <section class="px-4 sm:px-6 lg:px-8 pt-5 pb-12 md:pt-8 md:pb-16">
@@ -35,7 +38,7 @@
 
                 {{-- Kolom teks: judul + konten admin --}}
                 <div class="scroll-reveal-right lg:col-span-7 min-w-0">
-                    <h1 class="font-serif text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900 leading-tight tracking-tight">{{ $setting->about_title ?? 'Tentang Kami' }}</h1>
+                    <h1 class="font-serif text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900 leading-tight tracking-tight">{{ $pageTitle }}</h1>
                     <div class="mt-4 h-0.5 w-16 rounded-full bg-gradient-to-r from-[#F5A623] to-[#E09213]"></div>
 
                     @php
@@ -100,9 +103,13 @@
                     @if(count($aboutSections) > 0)
                     <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 lg:gap-7 lg:items-start">
                         @foreach($aboutSections as $section)
+                        @php
+                            $sectionTitle = trim((string) ($section['title'] ?? ''));
+                            $isDuplicateTitle = $sectionTitle !== '' && mb_strtolower($sectionTitle) === $pageTitleLower;
+                        @endphp
                         <div class="self-start rounded-2xl border border-[#E7D9B8] bg-white p-5 md:p-6 shadow-[0_2px_12px_rgba(30,30,30,0.05)] {{ $loop->first ? 'lg:col-span-2' : '' }}">
-                            @if($section['title'] !== '')
-                            <h2 class="font-serif text-lg md:text-xl font-bold text-[#8C5F09] leading-snug">{{ $section['title'] }}</h2>
+                            @if($sectionTitle !== '' && !$isDuplicateTitle)
+                            <h2 class="font-serif text-lg md:text-xl font-bold text-[#8C5F09] leading-snug">{{ $sectionTitle }}</h2>
                             <div class="mt-3 mb-4 h-0.5 w-12 rounded-full bg-gradient-to-r from-[#F5A623] to-transparent"></div>
                             @endif
                             <div class="article-content text-[15px] md:text-base leading-[1.8] text-[#374151]">{!! $section['body'] !!}</div>

@@ -21,6 +21,7 @@
         'batal' => 'bg-red-400',
     ];
     $totalKonsultasi = (int) $customer->counts + 1;
+    $context = $customer->resolvedContext();
 @endphp
 
 <div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
@@ -86,15 +87,15 @@
                 </div>
                 <div>
                     <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Kategori Layanan</dt>
-                    <dd class="mt-1 text-sm text-gray-700">{{ $customer->sumber ?? '-' }}</dd>
+                    <dd class="mt-1 text-sm text-gray-700">{{ $context['sumber'] ?? '-' }}</dd>
                 </div>
                 <div>
                     <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Layanan</dt>
-                    <dd class="mt-1 text-sm text-gray-700">{{ $customer->layanan ?? '-' }}</dd>
+                    <dd class="mt-1 text-sm text-gray-700">{{ $context['layanan'] ?? '-' }}</dd>
                 </div>
                 <div>
                     <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Item</dt>
-                    <dd class="mt-1 text-sm text-gray-700">{{ $customer->item ?? '-' }}</dd>
+                    <dd class="mt-1 text-sm text-gray-700">{{ $context['item'] ?? '-' }}</dd>
                 </div>
                 <div>
                     <dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Tanggal Rekam</dt>

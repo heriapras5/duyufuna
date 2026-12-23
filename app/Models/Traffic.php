@@ -2,21 +2,62 @@
 
 namespace App\Models;
 
+use App\Services\TrafficContextResolver;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Traffic extends Model
 {
     protected $table = 'traffics';
 
     public const LEGACY_MENU_LABELS = [
-        'Detail Show' => 'Detail Layanan',
-        'Produk Show' => 'Detail Layanan',
+        'Detail Show' => 'Layanan',
+        'Produk Show' => 'Layanan',
+        'Detail Layanan' => 'Layanan',
         'Pages Kontak' => 'Kontak',
         'Page Kontak' => 'Kontak',
         'Halaman Kontak' => 'Kontak',
         'Pages Galeri' => 'Galeri Layanan',
         'Galeri' => 'Galeri Layanan',
     ];
+
+    private ?array $resolvedContextCache = null;
+
+    private ?string $resolvedContextKey = null;
+
+    public static function isLegacyLabel(?string $value): bool
+    {
+        $lower = strtolower(trim((string) $value));
+
+        if ($lower === '') {
+            return false;
+        }
+
+        foreach (array_keys(self::LEGACY_MENU_LABELS) as $legacy) {
+            if (strtolower($legacy) === $lower) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static function normalizeLegacyLabel(?string $value): ?string
+    {
+        $trimmed = trim((string) $value);
+
+        if ($trimmed === '') {
+            return null;
+        }
+
+        foreach (self::LEGACY_MENU_LABELS as $legacy => $label) {
+            if (strcasecmp($trimmed, $legacy) === 0) {
+                return $label;
+            }
+        }
+
+        return $trimmed;
+    }
 
     protected $fillable = [
         'route_name', 'menu', 'url', 'referrer', 'ip',
@@ -41,10 +82,108 @@ class Traffic extends Model
         return $this->belongsTo(Customer::class, 'no_hp', 'no_hp');
     }
 
+    public function resolvedContext(): array
+    {
+        $key = implode("\x1F", [
+            (string) $this->route_name,
+            (string) $this->url,
+            (string) $this->referrer,
+            (string) $this->menu,
+            (string) $this->category,
+            (string) $this->service,
+            (string) $this->item,
+            $this->is_lead ? '1' : '0',
+        ]);
+
+        if ($this->resolvedContextKey === $key && $this->resolvedContextCache !== null) {
+            return $this->resolvedContextCache;
+        }
+
+        $context = [
+            'menu' => self::normalizeLegacyLabel($this->menu),
+            'category' => self::normalizeLegacyLabel($this->category),
+            'service' => self::normalizeLegacyLabel($this->service),
+            'item' => self::normalizeLegacyLabel($this->item),
+        ];
+
+        $legacy = [
+            'menu' => self::isLegacyLabel($this->menu),
+            'category' => self::isLegacyLabel($this->category),
+            'service' => self::isLegacyLabel($this->service),
+            'item' => self::isLegacyLabel($this->item),
+        ];
+
+        // Nilai label teknis lama tidak boleh tampil sebagai konteks.
+        foreach ($legacy as $field => $isLegacy) {
+            if ($isLegacy) {
+                $context[$field] = null;
+            }
+        }
+
+        $isLead = (bool) $this->is_lead || $this->route_name === 'customer.store';
+        $routeNeedsContext = in_array($this->route_name, [
+            'detail.show', 'produk.show', 'category.show',
+            'category.service', 'service.detail',
+        ], true);
+
+        $needsResolution = in_array(true, $legacy, true)
+            || $routeNeedsContext
+            || in_array($this->route_name, ['detail.show', 'produk.show'], true)
+                && (blank($context['category']) || blank($context['item']))
+            || in_array($this->route_name, ['category.service', 'service.detail'], true)
+                && (blank($context['category']) || blank($context['service']))
+            || $isLead && (blank($context['category']) || blank($context['service']) || blank($context['item']))
+            || (blank($context['menu']) && blank($context['category'])
+                && blank($context['service']) && blank($context['item']));
+
+        if ($needsResolution) {
+            $resolver = app(TrafficContextResolver::class);
+            $incoming = $isLead
+                ? $resolver->resolveUrl($this->referrer)
+                : $resolver->resolveUrl($this->url);
+
+            $overrideAll = !$isLead && $routeNeedsContext;
+
+            foreach (['menu', 'category', 'service', 'item'] as $field) {
+                $candidate = $incoming[$field] ?? null;
+
+                if (blank($candidate) || self::isLegacyLabel($candidate)) {
+                    continue;
+                }
+
+                if ($isLead) {
+                    if ($field === 'menu') {
+                        continue;
+                    }
+
+                    if (blank($context[$field])) {
+                        $context[$field] = $candidate;
+                    }
+                } elseif ($overrideAll || blank($context[$field]) || $legacy[$field]) {
+                    $context[$field] = $candidate;
+                }
+            }
+        }
+
+        if (blank($context['menu'])) {
+            $context['menu'] = $context['category'] ?: null;
+        }
+
+        if (blank($context['menu']) && self::isLegacyLabel($this->menu)) {
+            $context['menu'] = self::normalizeLegacyLabel($this->menu);
+        }
+
+        $this->resolvedContextKey = $key;
+        $this->resolvedContextCache = $context;
+
+        return $context;
+    }
+
     public function contextLabel(string $separator = ' · '): ?string
     {
+        $context = $this->resolvedContext();
         $parts = array_values(array_filter(
-            [$this->category, $this->service, $this->item],
+            [$context['category'], $context['service'], $context['item']],
             fn ($value) => filled($value)
         ));
 
@@ -53,18 +192,25 @@ class Traffic extends Model
 
     public function menuLabel(): ?string
     {
-        $menu = trim((string) $this->menu);
+        $context = $this->resolvedContext();
+        $item = trim((string) ($context['item'] ?? ''));
 
-        if ($menu === '') {
-            return null;
-        }
+        if ($item !== '') {
+            $category = trim((string) ($context['category'] ?? ''));
 
-        foreach (self::LEGACY_MENU_LABELS as $legacy => $label) {
-            if (strcasecmp($menu, $legacy) === 0) {
-                return $label;
+            if ($category !== '' && !Str::startsWith(Str::lower($item), Str::lower($category))) {
+                return $category . ' ' . $item;
             }
+
+            return $item;
         }
 
-        return $this->menu;
+        $label = $context['menu'] ?? null;
+
+        if ($label === null) {
+            $label = self::normalizeLegacyLabel($this->menu);
+        }
+
+        return $label !== null ? trim((string) $label) : null;
     }
 }

@@ -248,6 +248,7 @@
             <main class="flex-1 min-h-0 p-4 lg:p-5 xl:p-6 @yield('main_class', 'overflow-y-auto')">
                 <div class="fixed top-4 right-4 z-50 max-w-sm w-full space-y-2">
                     <x-flash-message type="success" :message="session('success')" />
+                    <x-flash-message type="info" :message="session('info')" />
                     <x-flash-message type="error" :message="session('error')" />
                 </div>
 

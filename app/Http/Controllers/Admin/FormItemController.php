@@ -16,7 +16,7 @@ class FormItemController extends Controller
     public function index(Service $service)
     {
         $category = $service->category;
-        abort_unless($category->pageType() === 'form', 404);
+        abort_unless($category->pageType() === 'form' && ! $category->isMoneyChanger(), 404);
 
         $service->load('serviceItems');
 
@@ -31,7 +31,7 @@ class FormItemController extends Controller
     public function create(Service $service)
     {
         $category = $service->category;
-        abort_unless($category->pageType() === 'form', 404);
+        abort_unless($category->pageType() === 'form' && ! $category->isMoneyChanger(), 404);
 
         return view('admin.services.items_create', compact('category', 'service'));
     }
@@ -39,7 +39,7 @@ class FormItemController extends Controller
     public function store(Request $request, Service $service)
     {
         $category = $service->category;
-        abort_unless($category->pageType() === 'form', 404);
+        abort_unless($category->pageType() === 'form' && ! $category->isMoneyChanger(), 404);
 
         $isFotografer = $category->slug === 'fotografer';
         $isLaundry = $category->slug === 'laundry';
@@ -100,7 +100,7 @@ class FormItemController extends Controller
     {
         $service = $item->service;
         $category = $service->category;
-        abort_unless($category->pageType() === 'form', 404);
+        abort_unless($category->pageType() === 'form' && ! $category->isMoneyChanger(), 404);
 
         return view('admin.services.items_form', compact('category', 'service', 'item'));
     }
@@ -109,7 +109,7 @@ class FormItemController extends Controller
     {
         $service = $item->service;
         $category = $service->category;
-        abort_unless($category->pageType() === 'form', 404);
+        abort_unless($category->pageType() === 'form' && ! $category->isMoneyChanger(), 404);
 
         $isFotografer = $category->slug === 'fotografer';
         $isLaundry = $category->slug === 'laundry';
@@ -195,7 +195,7 @@ class FormItemController extends Controller
     {
         $service = $item->service;
         $category = $service->category;
-        abort_unless($category->pageType() === 'form', 404);
+        abort_unless($category->pageType() === 'form' && ! $category->isMoneyChanger(), 404);
 
         if ($item->image) {
             Storage::disk('public')->delete($item->image);

@@ -88,6 +88,7 @@
         <tbody>
             @foreach($traffics as $t)
             @php
+                $context = $t->resolvedContext();
                 $statusValue = (string) $t->status;
                 $statusText = \App\Models\Customer::STATUSES[$statusValue] ?? ucfirst($statusValue);
                 $statusBadge = [
@@ -103,9 +104,9 @@
                 <td class="center nowrap">{{ $t->created_at->format('d/m/Y H:i') }}</td>
                 <td>{{ $t->nama ?: '-' }}</td>
                 <td class="nowrap">{{ $t->no_hp ?: '-' }}</td>
-                <td>{{ $t->category ?: '-' }}</td>
-                <td>{{ $t->service ?: '-' }}</td>
-                <td>{{ $t->item ?: '-' }}</td>
+                <td>{{ $context['category'] ?: '-' }}</td>
+                <td>{{ $context['service'] ?: '-' }}</td>
+                <td>{{ $context['item'] ?: '-' }}</td>
                 <td class="url">{{ $t->referrer ?: '-' }}</td>
                 <td class="center nowrap">{{ $t->device ?: '-' }}</td>
                 <td class="center"><span class="badge {{ $statusBadge }}">{{ $statusText }}</span></td>

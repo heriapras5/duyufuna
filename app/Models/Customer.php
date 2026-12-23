@@ -18,6 +18,10 @@ class Customer extends Model
         'counts',
     ];
 
+    private ?array $resolvedContextCache = null;
+
+    private ?string $resolvedContextKey = null;
+
     public const STATUSES = [
         'baru' => 'Baru',
         'pelanggan' => 'Pelanggan',
@@ -39,10 +43,72 @@ class Customer extends Model
         return $this->hasMany(CustomerStatusHistory::class)->oldest('id');
     }
 
+    public function resolvedContext(): array
+    {
+        $key = implode("\x1F", [
+            (string) $this->no_hp,
+            (string) $this->sumber,
+            (string) $this->layanan,
+            (string) $this->item,
+        ]);
+
+        if ($this->resolvedContextKey === $key && $this->resolvedContextCache !== null) {
+            return $this->resolvedContextCache;
+        }
+
+        $legacy = [
+            'sumber' => Traffic::isLegacyLabel($this->sumber),
+            'layanan' => Traffic::isLegacyLabel($this->layanan),
+            'item' => Traffic::isLegacyLabel($this->item),
+        ];
+
+        $context = [
+            'sumber' => $legacy['sumber'] ? null : Traffic::normalizeLegacyLabel($this->sumber),
+            'layanan' => $legacy['layanan'] ? null : Traffic::normalizeLegacyLabel($this->layanan),
+            'item' => $legacy['item'] ? null : Traffic::normalizeLegacyLabel($this->item),
+        ];
+
+        $needsResolution = in_array(true, $legacy, true)
+            || blank($context['sumber'])
+            || blank($context['layanan'])
+            || blank($context['item']);
+
+        if ($needsResolution && filled($this->no_hp)) {
+            $traffic = Traffic::where('is_lead', true)
+                ->where('no_hp', $this->no_hp)
+                ->orderByDesc('id')
+                ->first();
+
+            if ($traffic) {
+                $trafficContext = $traffic->resolvedContext();
+
+                if (blank($context['sumber'])) {
+                    $context['sumber'] = $trafficContext['category'] ?: $trafficContext['menu'];
+                }
+                if (blank($context['layanan'])) {
+                    $context['layanan'] = $trafficContext['service'];
+                }
+                if (blank($context['item'])) {
+                    $context['item'] = $trafficContext['item'];
+                }
+            }
+        }
+
+        if ($context['sumber'] === null && $legacy['sumber']) {
+            $context['sumber'] = Traffic::normalizeLegacyLabel($this->sumber);
+        }
+
+        $this->resolvedContextKey = $key;
+        $this->resolvedContextCache = $context;
+
+        return $context;
+    }
+
     public function sumberContext(string $separator = ' · '): ?string
     {
+        $context = $this->resolvedContext();
         $parts = array_values(array_filter(
-            [$this->sumber, $this->layanan, $this->item],
+            [$context['sumber'], $context['layanan'], $context['item']],
             fn ($value) => filled($value)
         ));
 

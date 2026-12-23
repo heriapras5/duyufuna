@@ -23,6 +23,11 @@ class ServiceController extends Controller
                 ->with('info', 'Pilih kategori terlebih dahulu melalui menu Kategori Layanan.');
         }
 
+        if ($category->isMoneyChanger()) {
+            return redirect()->route('admin.categories.show', $category)
+                ->with('info', 'Kategori Penukaran Uang langsung menggunakan form di halaman publik, jadi tidak perlu menambah layanan baru.');
+        }
+
         return view('admin.services.create', compact('category'));
     }
 
@@ -45,6 +50,13 @@ class ServiceController extends Controller
             'gallery.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
             'remove_gallery' => 'nullable|array',
         ]);
+
+        $category = Category::find($validated['category_id']);
+
+        if ($category?->isMoneyChanger()) {
+            return redirect()->route('admin.categories.show', $category)
+                ->with('info', 'Kategori Penukaran Uang tidak memerlukan layanan tambahan.');
+        }
 
         $validated['slug'] = app(SlugService::class)->make($validated['title'], 'services');
         $validated['status'] = true;

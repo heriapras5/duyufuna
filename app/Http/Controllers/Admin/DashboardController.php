@@ -35,6 +35,7 @@ class DashboardController extends Controller
 
         [$filter, $from, $to, $periodLabel] = $this->resolvePeriod($request);
         $periodLabelLower = mb_strtolower($periodLabel);
+        $isSingleDay = $from->isSameDay($to);
 
         $totalLeads = Customer::count();
         $totalVisitors = $this->countVisitors();
@@ -60,7 +61,7 @@ class DashboardController extends Controller
             $from,
             $to,
             fn () => Customer::whereBetween('created_at', [$from, $to])
-                ->selectRaw("DATE_FORMAT(created_at, '%Y-%m-%d') as d, COUNT(*) as total")
+                ->selectRaw("DATE(created_at) as d, COUNT(*) as total")
                 ->groupBy('d')
                 ->pluck('total', 'd')
         );
@@ -68,7 +69,7 @@ class DashboardController extends Controller
             $from,
             $to,
             fn () => Traffic::where('is_lead', true)->whereBetween('created_at', [$from, $to])
-                ->selectRaw("DATE_FORMAT(created_at, '%Y-%m-%d') as d, COUNT(*) as total")
+                ->selectRaw("DATE(created_at) as d, COUNT(*) as total")
                 ->groupBy('d')
                 ->pluck('total', 'd')
         );
@@ -78,7 +79,7 @@ class DashboardController extends Controller
             fn () => \Illuminate\Support\Facades\DB::table('traffics')
                 ->whereBetween('created_at', [$from, $to])
                 ->whereNotNull('ip')
-                ->selectRaw("DATE_FORMAT(created_at, '%Y-%m-%d') as d, COUNT(DISTINCT ip) as total")
+                ->selectRaw("DATE(created_at) as d, COUNT(DISTINCT ip) as total")
                 ->groupBy('d')
                 ->pluck('total', 'd')
         );
@@ -99,23 +100,27 @@ class DashboardController extends Controller
         $recentLeads = Customer::latest()
             ->take(10)
             ->get()
-            ->map(fn ($c) => [
-                'id' => $c->id,
-                'nama' => $c->nama,
-                'no_hp' => $c->no_hp,
-                'waktu' => $c->created_at->format('d/m/Y'),
-                'sumber' => $c->sumber,
-                'layanan' => $c->layanan,
-                'item' => $c->item,
-                'status' => $c->status,
-                'counts' => $c->counts,
-            ])
+            ->map(function ($c) {
+                $context = $c->resolvedContext();
+
+                return [
+                    'id' => $c->id,
+                    'nama' => $c->nama,
+                    'no_hp' => $c->no_hp,
+                    'waktu' => $c->created_at->format('d/m/Y'),
+                    'sumber' => $context['sumber'],
+                    'layanan' => $context['layanan'],
+                    'item' => $context['item'],
+                    'status' => $c->status,
+                    'counts' => $c->counts,
+                ];
+            })
             ->all();
 
         $hasCustomRange = $request->filled('date_from') && $request->filled('date_to');
 
         return compact(
-            'filter', 'from', 'to', 'periodLabel', 'periodLabelLower',
+            'filter', 'from', 'to', 'periodLabel', 'periodLabelLower', 'isSingleDay',
             'totalServicesActive',
             'totalLeads', 'totalTraffic', 'totalVisitors',
             'periodLeads', 'periodTraffic', 'periodVisitors',
@@ -137,7 +142,12 @@ class DashboardController extends Controller
             $query->whereBetween('created_at', [$from, $to]);
         }
 
-        return (int) $query->selectRaw('COUNT(DISTINCT ip, DATE(created_at)) as total')->value('total');
+        return (int) \Illuminate\Support\Facades\DB::query()
+            ->fromSub(
+                $query->selectRaw('ip, DATE(created_at) as visit_date')->distinct(),
+                'visits'
+            )
+            ->count();
     }
 
     protected function resolvePeriod(Request $request): array

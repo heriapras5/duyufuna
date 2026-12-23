@@ -52,14 +52,15 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
     public function map($lead): array
     {
         $this->rowNumber++;
+        $context = $lead->resolvedContext();
 
         return [
             $this->rowNumber,
             $lead->nama ?: '-',
             $lead->no_hp ?: '-',
-            $lead->sumber ?: '-',
-            $lead->layanan ?: '-',
-            $lead->item ?: '-',
+            $context['sumber'] ?: '-',
+            $context['layanan'] ?: '-',
+            $context['item'] ?: '-',
             $lead->alamat ?: '-',
             Customer::STATUSES[$lead->status] ?? ucfirst((string) $lead->status),
             $lead->created_at->format('d/m/Y'),
@@ -215,7 +216,8 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
                         }
 
                         $lines = 1;
-                        foreach (['B' => $lead->nama, 'D' => $lead->sumber, 'E' => $lead->layanan, 'F' => $lead->item, 'G' => $lead->alamat] as $column => $value) {
+                        $context = $lead->resolvedContext();
+                        foreach (['B' => $lead->nama, 'D' => $context['sumber'], 'E' => $context['layanan'], 'F' => $context['item'], 'G' => $lead->alamat] as $column => $value) {
                             $perLine = max(8, $widths[$column] - 2);
                             $length = mb_strlen((string) ($value ?: '-'));
                             $lines = max($lines, (int) ceil($length / $perLine));

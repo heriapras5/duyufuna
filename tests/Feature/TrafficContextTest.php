@@ -191,9 +191,110 @@ class TrafficContextTest extends TestCase
     {
         $this->assertSame('Kontak', (new Traffic(['menu' => 'Pages Kontak']))->menuLabel());
         $this->assertSame('Kontak', (new Traffic(['menu' => 'Page Kontak']))->menuLabel());
-        $this->assertSame('Detail Layanan', (new Traffic(['menu' => 'Detail Show']))->menuLabel());
+        $this->assertSame('Layanan', (new Traffic(['menu' => 'Detail Show']))->menuLabel());
+        $this->assertSame('Layanan', (new Traffic(['menu' => 'Detail Layanan']))->menuLabel());
         $this->assertSame('Galeri Layanan', (new Traffic(['menu' => 'Galeri']))->menuLabel());
         $this->assertNull((new Traffic(['menu' => null]))->menuLabel());
+    }
+
+    public function test_detail_menu_label_uses_specific_item_names(): void
+    {
+        $this->seedVisa();
+        [, , $hotelItem] = $this->seedHotel();
+
+        $visaTraffic = new Traffic([
+            'route_name' => 'detail.show',
+            'url' => 'http://localhost/detail/visa-umroh-individu',
+            'is_lead' => false,
+        ]);
+        $this->assertSame('Visa Umroh Individu', $visaTraffic->menuLabel());
+        $this->assertSame('Visa · Visa Umroh · Visa Umroh Individu', $visaTraffic->contextLabel());
+
+        $hotelTraffic = new Traffic([
+            'route_name' => 'detail.show',
+            'url' => 'http://localhost/detail/' . $hotelItem->slug,
+            'is_lead' => false,
+        ]);
+        $this->assertSame('Hotel Swissotel Al Maqam', $hotelTraffic->menuLabel());
+        $this->assertSame('Hotel · Mekkah · Swissotel Al Maqam', $hotelTraffic->contextLabel());
+    }
+
+    public function test_legacy_detail_traffic_displays_specific_context_without_migration(): void
+    {
+        [, , $hotelItem] = $this->seedHotel();
+
+        Traffic::create([
+            'route_name' => 'detail.show',
+            'menu' => 'Detail Show',
+            'category' => null,
+            'service' => null,
+            'item' => null,
+            'url' => 'http://localhost/detail/' . $hotelItem->slug,
+            'device' => 'Desktop',
+            'is_lead' => false,
+        ]);
+
+        $admin = User::factory()->create(['role' => 'admin', 'is_admin' => true]);
+
+        $response = $this->actingAs($admin)->get(route('admin.traffics.index'));
+
+        $response->assertOk()
+            ->assertSee('Hotel Swissotel Al Maqam')
+            ->assertSee('Hotel · Mekkah · Swissotel Al Maqam')
+            ->assertDontSee('Detail Layanan');
+    }
+
+    public function test_repair_migration_fixes_generic_detail_and_lead_context(): void
+    {
+        $this->seedVisa();
+        [, , $hotelItem] = $this->seedHotel();
+
+        $genericDetail = Traffic::create([
+            'route_name' => 'detail.show',
+            'menu' => 'Detail Layanan',
+            'url' => 'http://localhost/detail/visa-umroh-individu',
+            'device' => 'Desktop',
+            'is_lead' => false,
+        ]);
+
+        $leadTraffic = Traffic::create([
+            'route_name' => 'customer.store',
+            'menu' => 'Hotel',
+            'url' => 'http://localhost/customer',
+            'referrer' => 'http://localhost/detail/' . $hotelItem->slug,
+            'nama' => 'Budi',
+            'no_hp' => '08123456789',
+            'device' => 'Desktop',
+            'is_lead' => true,
+        ]);
+
+        $customer = Customer::create([
+            'nama' => 'Budi',
+            'no_hp' => '08123456789',
+            'status' => 'baru',
+            'sumber' => 'Detail Layanan',
+        ]);
+
+        $migration = require database_path('migrations/2026_12_23_000002_repair_traffic_detail_context.php');
+        $migration->up();
+
+        $genericDetail->refresh();
+        $leadTraffic->refresh();
+        $customer->refresh();
+
+        $this->assertSame('Visa', $genericDetail->menu);
+        $this->assertSame('Visa', $genericDetail->category);
+        $this->assertSame('Visa Umroh', $genericDetail->service);
+        $this->assertSame('Visa Umroh Individu', $genericDetail->item);
+
+        $this->assertSame('Hotel', $leadTraffic->category);
+        $this->assertSame('Mekkah', $leadTraffic->service);
+        $this->assertSame('Swissotel Al Maqam', $leadTraffic->item);
+        $this->assertSame('Hotel', $leadTraffic->menu);
+
+        $this->assertSame('Hotel', $customer->sumber);
+        $this->assertSame('Mekkah', $customer->layanan);
+        $this->assertSame('Swissotel Al Maqam', $customer->item);
     }
 
     public function test_backfill_migration_fixes_legacy_traffic_rows(): void

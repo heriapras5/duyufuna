@@ -86,6 +86,7 @@
         <tbody>
             @foreach($customers as $c)
             @php
+                $context = $c->resolvedContext();
                 $statusValue = (string) $c->status;
                 $statusText = \App\Models\Customer::STATUSES[$statusValue] ?? ucfirst($statusValue);
                 $statusBadge = [
@@ -100,9 +101,9 @@
                 <td class="center">{{ $loop->iteration }}</td>
                 <td>{{ $c->nama ?: '-' }}</td>
                 <td class="nowrap">{{ $c->no_hp ?: '-' }}</td>
-                <td>{{ $c->sumber ?: '-' }}</td>
-                <td>{{ $c->layanan ?: '-' }}</td>
-                <td>{{ $c->item ?: '-' }}</td>
+                <td>{{ $context['sumber'] ?: '-' }}</td>
+                <td>{{ $context['layanan'] ?: '-' }}</td>
+                <td>{{ $context['item'] ?: '-' }}</td>
                 <td class="small">{{ $c->alamat ?: '-' }}</td>
                 <td class="center"><span class="badge {{ $statusBadge }}">{{ $statusText }}</span></td>
                 <td class="center nowrap">{{ $c->created_at->format('d/m/Y') }}</td>

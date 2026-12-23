@@ -200,7 +200,7 @@ class TrafficContextResolver
         $category = $service?->category;
 
         return [
-            'menu' => $category?->name ?? 'Layanan',
+            'menu' => $category?->name,
             'category' => $category?->name,
             'service' => $service?->title,
             'item' => $item?->title,

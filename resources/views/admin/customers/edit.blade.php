@@ -5,6 +5,7 @@
 @php
     $statusList = \App\Models\Customer::STATUSES;
     $statusColor = \App\Models\Customer::STATUS_COLORS;
+    $context = $customer->resolvedContext();
 @endphp
 <div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
     <a href="{{ route('admin.customers.show', $customer) }}" class="btn btn-secondary btn-sm">
@@ -36,21 +37,21 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Kategori Layanan</label>
                     <div class="mt-1.5 flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-500">
-                        {{ $customer->sumber ?? '-' }}
+                        {{ $context['sumber'] ?? '-' }}
                     </div>
                     <p class="text-xs text-gray-500 mt-1">Kategori layanan (baca saja).</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Layanan</label>
                     <div class="mt-1.5 flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-500">
-                        {{ $customer->layanan ?? '-' }}
+                        {{ $context['layanan'] ?? '-' }}
                     </div>
                     <p class="text-xs text-gray-500 mt-1">Grup layanan yang dipilih (baca saja).</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Item</label>
                     <div class="mt-1.5 flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-500">
-                        {{ $customer->item ?? '-' }}
+                        {{ $context['item'] ?? '-' }}
                     </div>
                     <p class="text-xs text-gray-500 mt-1">Item spesifik yang dipilih (baca saja).</p>
                 </div>
