@@ -157,10 +157,20 @@
 
             </nav>
 
+            @php($deployCommit = \App\Support\DeployInfo::commit())
+            @php($deployBranch = \App\Support\DeployInfo::branch())
+            @php($deployMigration = \App\Support\DeployInfo::latestMigration())
             <div class="px-3 py-3 border-t border-[#E7D9B8] relative z-10 text-center" x-show="!sidebarCollapsed">
                 <p class="text-[11px] text-[#6B7280] leading-snug whitespace-nowrap overflow-hidden text-ellipsis">
                     &copy; {{ date('Y') }} {{ $globalSetting->website_name ?? 'Zafar Group' }} &middot; All rights reserved.
                 </p>
+                @if($deployCommit || $deployMigration)
+                <p class="mt-1 text-[10px] text-[#8A8F98] leading-snug whitespace-nowrap overflow-hidden text-ellipsis"
+                   title="Commit: {{ $deployCommit ?: '-' }} · Branch: {{ $deployBranch ?: '-' }} · Migrasi terakhir: {{ $deployMigration ?: '-' }}">
+                    @if($deployCommit)v-{{ $deployCommit }}@if($deployBranch) ({{ $deployBranch }})@endif @endif
+                    @if($deployMigration)@if($deployCommit) &middot; @endif migrasi: {{ \Illuminate\Support\Str::limit($deployMigration, 28) }}@endif
+                </p>
+                @endif
             </div>
 
         </aside>
