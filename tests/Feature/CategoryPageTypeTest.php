@@ -37,8 +37,8 @@ class CategoryPageTypeTest extends TestCase
             $this->actingAs($admin)
                 ->get(route('admin.categories.edit', $category))
                 ->assertOk()
-                ->assertSee('Mode tampilan kategori ini dikunci')
-                ->assertSee('disabled', false);
+                ->assertDontSee('Mode Tampilan Halaman Publik')
+                ->assertDontSee('Mode tampilan kategori ini dikunci');
 
             $this->actingAs($admin)
                 ->put(route('admin.categories.update', $category), [
@@ -54,9 +54,15 @@ class CategoryPageTypeTest extends TestCase
         }
     }
 
-    public function test_generic_category_can_still_change_page_type(): void
+    public function test_category_forms_do_not_expose_page_type_picker(): void
     {
         $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.create'))
+            ->assertOk()
+            ->assertDontSee('Mode Tampilan Halaman Publik')
+            ->assertDontSee('name="page_type"', false);
 
         $category = Category::create([
             'name' => 'Jastip Viral',
@@ -68,27 +74,45 @@ class CategoryPageTypeTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.categories.edit', $category))
             ->assertOk()
-            ->assertDontSee('Mode tampilan kategori ini dikunci');
+            ->assertDontSee('Mode Tampilan Halaman Publik')
+            ->assertDontSee('name="page_type"', false);
+    }
+
+    public function test_generic_category_keeps_its_page_type_when_form_is_submitted(): void
+    {
+        $admin = $this->admin();
+
+        $category = Category::create([
+            'name' => 'Jastip Viral',
+            'slug' => 'jastip-viral',
+            'page_type' => 'catalog',
+            'is_catalog' => true,
+        ]);
 
         $this->actingAs($admin)
             ->put(route('admin.categories.update', $category), [
                 'name' => 'Jastip Viral',
-                'page_type' => 'catalog',
             ])
             ->assertRedirect(route('admin.categories.index'));
 
         $category->refresh();
         $this->assertSame('catalog', $category->page_type);
         $this->assertTrue($category->is_catalog);
+    }
+
+    public function test_new_locked_slug_is_created_with_canonical_page_type(): void
+    {
+        $admin = $this->admin();
 
         $this->actingAs($admin)
-            ->put(route('admin.categories.update', $category), [
-                'name' => 'Jastip Viral',
-                'page_type' => 'form',
+            ->post(route('admin.categories.store'), [
+                'name' => 'Penukaran Uang',
+                'page_type' => 'cards',
             ])
             ->assertRedirect(route('admin.categories.index'));
 
-        $category->refresh();
+        $category = Category::where('slug', 'penukaran-uang')->firstOrFail();
+
         $this->assertSame('form', $category->page_type);
         $this->assertFalse($category->is_catalog);
     }

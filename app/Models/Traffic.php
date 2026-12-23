@@ -319,23 +319,44 @@ class Traffic extends Model
     public function menuGroupLabel(): ?string
     {
         $context = $this->resolvedContext();
-        $label = trim((string) (
-            filled($context['service'])
-                ? $context['service']
-                : ($context['category'] ?? '')
-        ));
-
-        if ($label === '') {
-            return null;
-        }
-
         $pageLabel = trim((string) ($this->pageLabel() ?? ''));
+        $pageKey = mb_strtolower($pageLabel);
 
-        if ($pageLabel !== '' && mb_strtolower($label) === mb_strtolower($pageLabel)) {
-            return null;
+        $primary = [];
+        $secondary = [];
+
+        foreach ([
+            $context['service'] ?? null,
+            $context['category'] ?? null,
+        ] as $candidate) {
+            $value = trim((string) $candidate);
+
+            if ($value !== '') {
+                $primary[] = $value;
+            }
         }
 
-        return $label;
+        $menuCandidates = [$context['menu'] ?? null];
+
+        if (!self::isLegacyLabel($this->menu)) {
+            $menuCandidates[] = self::normalizeLegacyLabel($this->menu);
+        }
+
+        foreach ($menuCandidates as $candidate) {
+            $value = trim((string) $candidate);
+
+            if ($value !== '') {
+                $secondary[] = $value;
+            }
+        }
+
+        foreach (array_merge($primary, $secondary) as $value) {
+            if (mb_strtolower($value) !== $pageKey) {
+                return $value;
+            }
+        }
+
+        return $primary[0] ?? null;
     }
 
     public function menuLabel(): ?string

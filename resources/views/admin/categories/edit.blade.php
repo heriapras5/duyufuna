@@ -17,13 +17,14 @@
                     @unless(in_array($category->slug, ['hotel', 'laundry', 'buggy-car', 'kursi-roda-umroh']))
                     <x-admin.input name="subtitle" label="Subtitle" placeholder="Satu kalimat singkat penjelas" :value="$category->subtitle" />
                     @endunless
-                    <div class="pt-5 mt-5 border-t border-gray-100 space-y-5" x-data="{ pageType: '{{ old('page_type', $category->pageType()) }}' }">
-                        <x-admin.mode-picker model="pageType" name="page_type" :locked="$category->isPageTypeLocked()" />
-                        <div x-show="pageType === 'catalog'" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    @if($category->pageType() === 'catalog')
+                    <div class="pt-5 mt-5 border-t border-gray-100 space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <x-admin.input name="group_label" label="Label Grup" placeholder="Contoh: Paket" help="Nama kolektif untuk grup layanan. Default: Grup" :value="old('group_label', $category->group_label)" />
                             <x-admin.input name="item_label" label="Label Item" placeholder="Contoh: Produk" help="Nama kolektif untuk item per grup. Default: Item" :value="old('item_label', $category->item_label)" />
                         </div>
                     </div>
+                    @endif
                 </div>
             </x-admin.form-card>
 

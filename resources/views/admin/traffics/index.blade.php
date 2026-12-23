@@ -50,15 +50,15 @@
     <x-slot:head>
         <tr>
             <x-admin.th class="w-10 text-center">No</x-admin.th>
-            <x-admin.th class="min-w-[130px]">Tanggal</x-admin.th>
-            <x-admin.th class="min-w-[150px]">Halaman</x-admin.th>
-            <x-admin.th class="min-w-[200px]">Nama</x-admin.th>
-            <x-admin.th class="min-w-[150px]">No WhatsApp</x-admin.th>
-            <x-admin.th class="min-w-[110px]">Kategori</x-admin.th>
-            <x-admin.th class="min-w-[180px]">Layanan / Item</x-admin.th>
-            <x-admin.th class="min-w-[100px]">Device</x-admin.th>
-            <x-admin.th class="min-w-[100px]">Status</x-admin.th>
-            <x-admin.th class="text-right sticky-col min-w-[52px]">Aksi</x-admin.th>
+            <x-admin.th class="w-px whitespace-nowrap">Tanggal</x-admin.th>
+            <x-admin.th class="min-w-[150px] max-w-[220px]">Halaman</x-admin.th>
+            <x-admin.th class="min-w-[150px] max-w-[240px]">Nama</x-admin.th>
+            <x-admin.th class="w-px whitespace-nowrap">No WhatsApp</x-admin.th>
+            <x-admin.th class="w-px whitespace-nowrap">Kategori</x-admin.th>
+            <x-admin.th class="min-w-[160px] max-w-[240px]">Layanan / Item</x-admin.th>
+            <x-admin.th class="w-px whitespace-nowrap">Device</x-admin.th>
+            <x-admin.th class="w-px whitespace-nowrap">Status</x-admin.th>
+            <x-admin.th class="w-px text-right sticky-col">Aksi</x-admin.th>
         </tr>
     </x-slot:head>
     @forelse($traffics as $t)
@@ -90,12 +90,12 @@
         <x-admin.td>
             @php $detail = $t->serviceItemLabel(); @endphp
             @if($detail)
-            <span class="text-[13px] text-gray-600" title="{{ $t->contextLabel() }}">{{ $detail }}</span>
+            <span class="block text-[13px] text-gray-600 truncate max-w-[240px]" title="{{ $t->contextLabel() ?: $detail }}">{{ $detail }}</span>
             @else
             <span class="text-gray-500 text-sm">-</span>
             @endif
         </x-admin.td>
-        <x-admin.td><span class="text-[13px] text-gray-600 whitespace-nowrap">{{ $t->device ?? '-' }}</span></x-admin.td>
+        <x-admin.td><span class="text-[13px] text-gray-600 whitespace-nowrap tabular-nums">{{ $t->device ?? '-' }}</span></x-admin.td>
         <x-admin.td>
             @php $statusValue = $t->customer?->status ?: $t->status; @endphp
             <x-admin.badge :color="$statusBadge[$statusValue] ?? 'gray'">
@@ -121,14 +121,14 @@
     <x-slot:head>
         <tr>
             <x-admin.th class="w-10 text-center">No</x-admin.th>
-            <x-admin.th class="min-w-[160px]">Waktu</x-admin.th>
-            <x-admin.th class="min-w-[240px]">Halaman</x-admin.th>
-            <x-admin.th class="min-w-[120px]">Menu</x-admin.th>
-            <x-admin.th class="min-w-[120px]">Kategori</x-admin.th>
-            <x-admin.th class="min-w-[90px]">Device</x-admin.th>
-            <x-admin.th class="min-w-[160px]">Asal Kunjungan</x-admin.th>
-            <x-admin.th class="min-w-[110px]">IP</x-admin.th>
-            <x-admin.th class="text-right sticky-col min-w-[52px]">Aksi</x-admin.th>
+            <x-admin.th class="w-px whitespace-nowrap">Waktu</x-admin.th>
+            <x-admin.th class="min-w-[160px] max-w-[260px]">Halaman</x-admin.th>
+            <x-admin.th class="min-w-[100px] max-w-[160px]">Menu</x-admin.th>
+            <x-admin.th class="w-px whitespace-nowrap">Kategori</x-admin.th>
+            <x-admin.th class="w-px whitespace-nowrap">Device</x-admin.th>
+            <x-admin.th class="min-w-[180px] max-w-[260px]">Asal Kunjungan</x-admin.th>
+            <x-admin.th class="w-px whitespace-nowrap">IP</x-admin.th>
+            <x-admin.th class="w-px text-right sticky-col">Aksi</x-admin.th>
         </tr>
     </x-slot:head>
     @forelse($traffics as $t)
@@ -138,16 +138,23 @@
         <x-admin.td>
             @php $pageLabel = $t->pageLabel(); $pageUrl = $t->pageUrl(); @endphp
             @if($pageUrl)
-            <a href="{{ $pageUrl }}" target="_blank" rel="noopener" class="block text-[13px] font-medium text-gray-800 hover:text-gold-text-strong truncate max-w-[280px]" title="{{ $pageLabel ?: $pageUrl }}">{{ $pageLabel ?: '-' }}</a>
+            <a href="{{ $pageUrl }}" target="_blank" rel="noopener" class="block text-[13px] font-medium text-gray-800 hover:text-gold-text-strong truncate max-w-[260px]" title="{{ $pageLabel ?: $pageUrl }}">{{ $pageLabel ?: '-' }}</a>
             @else
-            <span class="block text-[13px] text-gray-700 truncate max-w-[280px]">{{ $pageLabel ?: '-' }}</span>
+            <span class="block text-[13px] text-gray-700 truncate max-w-[260px]" title="{{ $pageLabel }}">{{ $pageLabel ?: '-' }}</span>
             @endif
         </x-admin.td>
-        <x-admin.td><span class="text-[13px] text-gray-600 whitespace-nowrap">{{ $t->menuGroupLabel() ?? '-' }}</span></x-admin.td>
+        <x-admin.td>
+            @php $menuGroup = $t->menuGroupLabel(); @endphp
+            @if($menuGroup)
+            <span class="block text-[13px] text-gray-600 truncate max-w-[160px]" title="{{ $t->contextLabel() ?: $menuGroup }}">{{ $menuGroup }}</span>
+            @else
+            <span class="text-gray-500 text-sm">-</span>
+            @endif
+        </x-admin.td>
         <x-admin.td>
             @php $kategori = $t->categoryLabel(); @endphp
             @if($kategori)
-            <span class="text-[13px] font-medium text-gray-700" title="{{ $t->contextLabel() }}">{{ $kategori }}</span>
+            <span class="text-[13px] font-medium text-gray-700 whitespace-nowrap" title="{{ $t->contextLabel() }}">{{ $kategori }}</span>
             @else
             <span class="text-gray-500 text-sm">-</span>
             @endif
@@ -155,12 +162,12 @@
         <x-admin.td><span class="text-[13px] text-gray-600 whitespace-nowrap">{{ $t->device ?? '-' }}</span></x-admin.td>
         <x-admin.td>
             @if($t->referrer)
-            <a href="{{ $t->referrer }}" target="_blank" rel="noopener" class="block text-[12px] text-gray-500 hover:text-gold-text-strong truncate max-w-[220px]" title="{{ $t->referrer }}">{{ $t->referrer }}</a>
+            <a href="{{ $t->referrer }}" target="_blank" rel="noopener" class="block text-[12px] text-gray-500 hover:text-gold-text-strong truncate max-w-[260px]" title="{{ $t->referrer }}">{{ $t->referrer }}</a>
             @else
             <span class="text-gray-500 text-sm">-</span>
             @endif
         </x-admin.td>
-        <x-admin.td><span class="text-[12px] text-gray-500 tabular-nums">{{ $t->ip ?? '-' }}</span></x-admin.td>
+        <x-admin.td><span class="text-[12px] text-gray-500 tabular-nums whitespace-nowrap">{{ $t->ip ?? '-' }}</span></x-admin.td>
         <x-admin.td class="text-right sticky-col">
             <x-admin.actions destroy="admin.traffics.destroy" :params="[$t]" />
         </x-admin.td>

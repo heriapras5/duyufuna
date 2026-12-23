@@ -15,11 +15,10 @@
                         <x-admin.input name="sort" label="Urutan" type="number" placeholder="0" :value="old('sort')" help="Kosongkan untuk urutan otomatis. Angka kecil tampil lebih dulu." />
                     </div>
                     <x-admin.input name="subtitle" label="Subtitle" placeholder="Satu kalimat singkat penjelas" :value="old('subtitle')" />
-                    <div class="pt-5 mt-5 border-t border-gray-100 space-y-5" x-data="{ pageType: '{{ old('page_type', 'cards') }}' }">
-                        <x-admin.mode-picker model="pageType" name="page_type" />
-                        <div x-show="pageType === 'catalog'" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                            <x-admin.input name="group_label" label="Label Grup" placeholder="Contoh: Paket" help="Nama kolektif untuk grup layanan. Default: Grup" :value="old('group_label')" />
-                            <x-admin.input name="item_label" label="Label Item" placeholder="Contoh: Produk" help="Nama kolektif untuk item per grup. Default: Item" :value="old('item_label')" />
+                    <div class="pt-5 mt-5 border-t border-gray-100 space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <x-admin.input name="group_label" label="Label Grup" placeholder="Contoh: Paket" help="Nama kolektif untuk grup layanan pada kategori katalog. Default: Grup" :value="old('group_label')" />
+                            <x-admin.input name="item_label" label="Label Item" placeholder="Contoh: Produk" help="Nama kolektif untuk item per grup pada kategori katalog. Default: Item" :value="old('item_label')" />
                         </div>
                     </div>
                 </div>
