@@ -4,41 +4,60 @@
     <meta charset="utf-8">
     <title>Export Data Leads - Zafar Group</title>
     <style>
-        @page { margin: 18px 20px; }
+        @page { margin: 22px 24px 26px; }
         * { box-sizing: border-box; }
         body { font-family: 'DejaVu Sans', sans-serif; color: #111827; font-size: 9px; line-height: 1.35; }
-        .doc-header { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-        .doc-header td { border: 0; border-bottom: 2px solid #005C3B; padding: 0 0 8px; vertical-align: bottom; }
-        .doc-header h1 { margin: 0; font-size: 16px; color: #1E1E1E; line-height: 1.2; }
-        .doc-header .subtitle { margin: 2px 0 0; color: #6B7280; font-size: 9.5px; }
-        .doc-header .exported { text-align: right; color: #6B7280; font-size: 9px; white-space: nowrap; }
+        .report-header { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+        .report-header td { border: 0; padding: 0 0 9px; vertical-align: bottom; border-bottom: 2px solid #005C3B; }
+        .report-header .title { margin: 0; font-size: 17px; font-weight: bold; color: #005C3B; line-height: 1.2; }
+        .report-header .subtitle { margin: 2px 0 0; color: #6B7280; font-size: 9px; }
+        .report-header .meta { text-align: right; color: #4B5563; font-size: 8.5px; white-space: nowrap; line-height: 1.45; }
+        .report-header .meta strong { color: #005C3B; }
+        .summary-bar { width: 100%; border-collapse: collapse; margin-bottom: 7px; }
+        .summary-bar td { border: 0; padding: 0; font-size: 8.5px; color: #4B5563; }
+        .summary-bar td:last-child { text-align: right; }
         .data-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
         .data-table thead { display: table-header-group; }
         .data-table tr { page-break-inside: avoid; }
         .data-table th, .data-table td { border: 1px solid #DDE3EA; padding: 5px 6px; vertical-align: middle; word-wrap: break-word; }
-        .data-table th { background: #005C3B; color: #ffffff; font-weight: bold; font-size: 8px; text-transform: uppercase; letter-spacing: 0.02em; text-align: center; }
-        .data-table tbody tr:nth-child(even) { background: #F8FAFC; }
+        .data-table th { background: #005C3B; color: #ffffff; font-weight: bold; font-size: 7.8px; text-transform: uppercase; letter-spacing: 0.02em; text-align: center; line-height: 1.25; }
+        .data-table tbody tr.alt td { background: #F8FAFC; }
         .center { text-align: center; }
         .nowrap { white-space: nowrap; }
-        .small { font-size: 8px; color: #4B5563; }
+        .small { font-size: 7.8px; color: #4B5563; }
+        .badge { display: inline-block; padding: 1px 5px; border-radius: 3px; font-size: 7.5px; font-weight: bold; white-space: nowrap; }
+        .badge-amber { background: #FEF3C7; color: #92400E; }
+        .badge-blue { background: #DBEAFE; color: #1E40AF; }
+        .badge-green { background: #D1FAE5; color: #065F46; }
+        .badge-red { background: #FEE2E2; color: #991B1B; }
+        .badge-gray { background: #E5E7EB; color: #374151; }
         .empty { padding: 36px; text-align: center; color: #9CA3AF; border: 1px dashed #DDE3EA; border-radius: 6px; }
-        .meta { margin-top: 10px; font-size: 9.5px; color: #4B5563; text-align: right; }
     </style>
 </head>
 <body>
-    <table class="doc-header">
+    <table class="report-header">
         <tr>
             <td>
-                <h1>Data Leads</h1>
-                <p class="subtitle">Zafar Group Travel Umroh &amp; Haji</p>
+                <div class="title">Data Leads</div>
+                <div class="subtitle">Zafar Group Travel Umroh &amp; Haji</div>
             </td>
-            <td class="exported">Diekspor pada: {{ $exportedAt }}</td>
+            <td class="meta">
+                Diekspor pada<br>
+                <strong>{{ $exportedAt }}</strong>
+            </td>
         </tr>
     </table>
 
     @if($customers->isEmpty())
     <div class="empty">Tidak ada data lead untuk diexport.</div>
     @else
+    <table class="summary-bar">
+        <tr>
+            <td>Total: <strong>{{ $customers->count() }}</strong> lead</td>
+            <td>Kategori Layanan · Layanan · Item</td>
+        </tr>
+    </table>
+
     <table class="data-table">
         <colgroup>
             <col style="width: 4%;">
@@ -66,7 +85,18 @@
         </thead>
         <tbody>
             @foreach($customers as $c)
-            <tr>
+            @php
+                $statusValue = (string) $c->status;
+                $statusText = \App\Models\Customer::STATUSES[$statusValue] ?? ucfirst($statusValue);
+                $statusBadge = [
+                    'baru' => 'badge-amber',
+                    'dihubungi' => 'badge-blue',
+                    'pelanggan' => 'badge-green',
+                    'konversi' => 'badge-green',
+                    'batal' => 'badge-red',
+                ][$statusValue] ?? 'badge-gray';
+            @endphp
+            <tr class="{{ $loop->even ? 'alt' : '' }}">
                 <td class="center">{{ $loop->iteration }}</td>
                 <td>{{ $c->nama ?: '-' }}</td>
                 <td class="nowrap">{{ $c->no_hp ?: '-' }}</td>
@@ -74,14 +104,12 @@
                 <td>{{ $c->layanan ?: '-' }}</td>
                 <td>{{ $c->item ?: '-' }}</td>
                 <td class="small">{{ $c->alamat ?: '-' }}</td>
-                <td class="center">{{ \App\Models\Customer::STATUSES[$c->status] ?? ucfirst((string) $c->status) }}</td>
+                <td class="center"><span class="badge {{ $statusBadge }}">{{ $statusText }}</span></td>
                 <td class="center nowrap">{{ $c->created_at->format('d/m/Y') }}</td>
             </tr>
             @endforeach
         </tbody>
     </table>
-
-    <div class="meta">Total: <strong>{{ $customers->count() }}</strong> lead</div>
     @endif
 </body>
 </html>

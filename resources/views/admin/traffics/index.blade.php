@@ -118,7 +118,7 @@
         <x-admin.td>
             <a href="{{ $t->url }}" target="_blank" rel="noopener" class="block text-[13px] font-medium text-gray-800 hover:text-gold-text-strong truncate max-w-[280px]" title="{{ $t->url }}">{{ $t->url }}</a>
         </x-admin.td>
-        <x-admin.td><span class="text-[13px] text-gray-600 whitespace-nowrap">{{ $t->menu ?? '-' }}</span></x-admin.td>
+        <x-admin.td><span class="text-[13px] text-gray-600 whitespace-nowrap">{{ $t->menuLabel() ?? '-' }}</span></x-admin.td>
         <x-admin.td>
             @php $konteks = $t->contextLabel(); @endphp
             @if($konteks)

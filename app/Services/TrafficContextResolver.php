@@ -44,7 +44,7 @@ class TrafficContextResolver
             'service.detail' => $this->serviceDetailContext($this->param($parameters, 'slug')),
             'detail.show', 'produk.show' => $this->itemDetailContext($this->param($parameters, 'slug')),
             default => array_merge($this->emptyContext(), [
-                'menu' => ucwords(str_replace(['.', '-', '_'], ' ', $routeName)),
+                'menu' => $this->fallbackRouteLabel($routeName),
             ]),
         };
     }
@@ -115,6 +115,24 @@ class TrafficContextResolver
             'service' => null,
             'item' => null,
         ];
+    }
+
+    private function fallbackRouteLabel(?string $routeName): ?string
+    {
+        if (!$routeName) {
+            return null;
+        }
+
+        $segments = explode('.', $routeName);
+        $last = str_replace(['-', '_'], ' ', (string) end($segments));
+
+        if (count($segments) > 1 && in_array(strtolower($last), ['show', 'index', 'detail'], true)) {
+            $parent = str_replace(['-', '_'], ' ', (string) $segments[count($segments) - 2]);
+
+            return ucwords($parent) ?: null;
+        }
+
+        return ucwords($last) ?: null;
     }
 
     private function param(array $parameters, string $key): ?string

@@ -2,13 +2,20 @@
 
 namespace Tests\Feature;
 
+use App\Exports\LeadsExport;
+use App\Exports\TrafficExport;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Service;
 use App\Models\ServiceItem;
 use App\Models\Traffic;
 use App\Models\User;
+use App\Services\TrafficContextResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Maatwebsite\Excel\Excel as ExcelFormat;
+use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
 class TrafficContextTest extends TestCase
@@ -37,6 +44,35 @@ class TrafficContextTest extends TestCase
             'service_id' => $service->id,
             'title' => 'Swissotel Al Maqam',
             'slug' => 'swissotel-al-maqam',
+            'status' => true,
+            'sort' => 1,
+        ]);
+
+        return [$category, $service, $item];
+    }
+
+    private function seedVisa(): array
+    {
+        $category = Category::create([
+            'name' => 'Visa',
+            'slug' => 'visa',
+            'is_catalog' => true,
+            'page_type' => 'catalog',
+            'group_label' => 'Jenis',
+            'item_label' => 'Layanan Visa',
+        ]);
+
+        $service = Service::create([
+            'category_id' => $category->id,
+            'title' => 'Visa Umroh',
+            'slug' => 'visa-umroh',
+            'status' => true,
+        ]);
+
+        $item = ServiceItem::create([
+            'service_id' => $service->id,
+            'title' => 'Visa Umroh Individu',
+            'slug' => 'visa-umroh-individu',
             'status' => true,
             'sort' => 1,
         ]);
@@ -119,5 +155,190 @@ class TrafficContextTest extends TestCase
             ->assertOk()
             ->assertSee('Swissotel Al Maqam')
             ->assertSee('Mekkah');
+    }
+
+    public function test_visa_detail_and_contact_page_log_clean_labels(): void
+    {
+        [, , $item] = $this->seedVisa();
+
+        $this->get('/detail/' . $item->slug)->assertOk();
+        $this->get('/kontak')->assertOk();
+
+        $detail = Traffic::where('route_name', 'detail.show')->firstOrFail();
+        $this->assertSame('Visa', $detail->menu);
+        $this->assertSame('Visa', $detail->category);
+        $this->assertSame('Visa Umroh', $detail->service);
+        $this->assertSame('Visa Umroh Individu', $detail->item);
+        $this->assertSame('Visa · Visa Umroh · Visa Umroh Individu', $detail->contextLabel());
+
+        $contact = Traffic::where('route_name', 'pages.kontak')->firstOrFail();
+        $this->assertSame('Kontak', $contact->menu);
+        $this->assertSame('Kontak', $contact->menuLabel());
+        $this->assertNull($contact->category);
+    }
+
+    public function test_resolver_does_not_use_technical_route_labels_for_unknown_routes(): void
+    {
+        $resolver = app(TrafficContextResolver::class);
+
+        $this->assertSame('Kontak', $resolver->resolveRoute('pages.kontak')['menu']);
+        $this->assertSame('Visa', $resolver->resolveRoute('visa.show')['menu']);
+        $this->assertSame('Beranda', $resolver->resolveUrl('http://localhost/')['menu']);
+        $this->assertSame('Kontak', $resolver->resolveUrl('http://localhost/kontak')['menu']);
+    }
+
+    public function test_legacy_menu_labels_are_normalized_for_display(): void
+    {
+        $this->assertSame('Kontak', (new Traffic(['menu' => 'Pages Kontak']))->menuLabel());
+        $this->assertSame('Kontak', (new Traffic(['menu' => 'Page Kontak']))->menuLabel());
+        $this->assertSame('Detail Layanan', (new Traffic(['menu' => 'Detail Show']))->menuLabel());
+        $this->assertSame('Galeri Layanan', (new Traffic(['menu' => 'Galeri']))->menuLabel());
+        $this->assertNull((new Traffic(['menu' => null]))->menuLabel());
+    }
+
+    public function test_backfill_migration_fixes_legacy_traffic_rows(): void
+    {
+        $this->seedVisa();
+
+        $legacyDetail = Traffic::create([
+            'route_name' => 'detail.show',
+            'menu' => 'Detail Show',
+            'url' => 'http://localhost/detail/visa-umroh-individu',
+            'device' => 'Desktop',
+            'is_lead' => false,
+        ]);
+
+        $legacyContact = Traffic::create([
+            'route_name' => 'pages.kontak',
+            'menu' => 'Pages Kontak',
+            'url' => 'http://localhost/kontak',
+            'device' => 'Desktop',
+            'is_lead' => false,
+        ]);
+
+        $migration = require database_path('migrations/2026_12_22_000001_normalize_legacy_traffic_context.php');
+        $migration->up();
+
+        $legacyDetail->refresh();
+        $legacyContact->refresh();
+
+        $this->assertSame('Visa', $legacyDetail->menu);
+        $this->assertSame('Visa', $legacyDetail->category);
+        $this->assertSame('Visa Umroh', $legacyDetail->service);
+        $this->assertSame('Visa Umroh Individu', $legacyDetail->item);
+        $this->assertSame('Kontak', $legacyContact->menu);
+        $this->assertNull($legacyContact->category);
+    }
+
+    public function test_pdf_export_views_render_clean_tables_without_form_konsultasi(): void
+    {
+        $traffic = new Traffic([
+            'route_name' => 'detail.show',
+            'menu' => 'Visa',
+            'category' => 'Visa',
+            'service' => 'Visa Umroh',
+            'item' => 'Visa Umroh Individu',
+            'url' => 'http://localhost/detail/visa-umroh-individu',
+            'referrer' => 'https://www.google.com/search?q=visa+umroh',
+            'device' => 'Mobile',
+            'status' => 'baru',
+        ]);
+        $traffic->created_at = Carbon::parse('2026-12-22 10:15:00');
+
+        $trafficHtml = view('admin.traffics.export-pdf', [
+            'traffics' => collect([$traffic]),
+            'exportedAt' => '22 Dec 2026 23:00',
+        ])->render();
+
+        $this->assertStringContainsString('Data Traffic', $trafficHtml);
+        $this->assertStringContainsString('Visa Umroh Individu', $trafficHtml);
+        $this->assertStringContainsString('badge-amber', $trafficHtml);
+        $this->assertStringNotContainsString('Form Konsultasi', $trafficHtml);
+        $this->assertStringNotContainsString('Konsultasi', $trafficHtml);
+
+        $lead = new Customer([
+            'nama' => 'Siti Aminah',
+            'no_hp' => '081298765432',
+            'sumber' => 'Visa',
+            'layanan' => 'Visa Umroh',
+            'item' => 'Visa Umroh Individu',
+            'alamat' => 'Jakarta Timur',
+            'status' => 'konversi',
+        ]);
+        $lead->created_at = Carbon::parse('2026-12-22 10:15:00');
+
+        $leadsHtml = view('admin.customers.export-pdf', [
+            'customers' => collect([$lead]),
+            'exportedAt' => '22 Dec 2026 23:00',
+        ])->render();
+
+        $this->assertStringContainsString('Data Leads', $leadsHtml);
+        $this->assertStringContainsString('Siti Aminah', $leadsHtml);
+        $this->assertStringContainsString('badge-green', $leadsHtml);
+        $this->assertStringNotContainsString('Form Konsultasi', $leadsHtml);
+    }
+
+    public function test_excel_exports_have_report_title_header_and_total_rows(): void
+    {
+        $traffic = new Traffic([
+            'route_name' => 'detail.show',
+            'menu' => 'Visa',
+            'category' => 'Visa',
+            'service' => 'Visa Umroh',
+            'item' => 'Visa Umroh Individu',
+            'nama' => 'Budi',
+            'no_hp' => '08123456789',
+            'referrer' => 'https://www.google.com',
+            'device' => 'Desktop',
+            'status' => 'baru',
+        ]);
+        $traffic->created_at = Carbon::parse('2026-12-22 10:15:00');
+
+        $trafficSheet = $this->loadExcelSheet(new TrafficExport(collect([$traffic])));
+        $this->assertSame('Data Traffic', $trafficSheet->getTitle());
+        $this->assertSame('Data Traffic', $trafficSheet->getCell('A1')->getValue());
+        $this->assertStringContainsString('Diekspor pada', (string) $trafficSheet->getCell('A2')->getValue());
+        $this->assertSame('No', $trafficSheet->getCell('A3')->getValue());
+        $this->assertSame('Kategori Layanan', $trafficSheet->getCell('E3')->getValue());
+        $this->assertSame(1, $trafficSheet->getCell('A4')->getValue());
+        $this->assertSame('Visa Umroh Individu', $trafficSheet->getCell('G4')->getValue());
+        $this->assertSame('Baru', $trafficSheet->getCell('J4')->getValue());
+        $this->assertSame('Total: 1 data', $trafficSheet->getCell('A5')->getValue());
+        $this->assertSame('005C3B', strtoupper((string) $trafficSheet->getStyle('A3')->getFill()->getStartColor()->getRGB()));
+
+        $lead = new Customer([
+            'nama' => 'Siti Aminah',
+            'no_hp' => '081298765432',
+            'sumber' => 'Visa',
+            'layanan' => 'Visa Umroh',
+            'item' => 'Visa Umroh Individu',
+            'alamat' => 'Jakarta Timur',
+            'status' => 'konversi',
+        ]);
+        $lead->created_at = Carbon::parse('2026-12-22 10:15:00');
+
+        $leadsSheet = $this->loadExcelSheet(new LeadsExport(collect([$lead])));
+        $this->assertSame('Data Leads', $leadsSheet->getTitle());
+        $this->assertSame('Data Leads', $leadsSheet->getCell('A1')->getValue());
+        $this->assertSame('No', $leadsSheet->getCell('A3')->getValue());
+        $this->assertSame('Kategori Layanan', $leadsSheet->getCell('D3')->getValue());
+        $this->assertSame(1, $leadsSheet->getCell('A4')->getValue());
+        $this->assertSame('Siti Aminah', $leadsSheet->getCell('B4')->getValue());
+        $this->assertSame('Konversi', $leadsSheet->getCell('H4')->getValue());
+        $this->assertSame('Total: 1 lead', $leadsSheet->getCell('A5')->getValue());
+    }
+
+    private function loadExcelSheet(TrafficExport|LeadsExport $export): \PhpOffice\PhpSpreadsheet\Worksheet\Worksheet
+    {
+        $raw = Excel::raw($export, ExcelFormat::XLSX);
+        $tmp = tempnam(sys_get_temp_dir(), 'zafar-export-') . '.xlsx';
+        file_put_contents($tmp, $raw);
+
+        try {
+            return IOFactory::load($tmp)->getActiveSheet();
+        } finally {
+            @unlink($tmp);
+            @unlink(substr($tmp, 0, -5));
+        }
     }
 }

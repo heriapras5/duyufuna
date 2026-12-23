@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -18,8 +19,13 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithColumnFormatting, WithColumnWidths, WithEvents
+class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithColumnFormatting, WithColumnWidths, WithEvents, WithCustomStartCell
 {
+    private const TITLE_ROW = 1;
+    private const SUBTITLE_ROW = 2;
+    private const HEADER_ROW = 3;
+    private const FIRST_DATA_ROW = 4;
+
     private int $rowNumber = 0;
 
     public function __construct(private Collection $leads)
@@ -31,6 +37,11 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
         $this->rowNumber = 0;
 
         return $this->leads;
+    }
+
+    public function startCell(): string
+    {
+        return 'A' . self::HEADER_ROW;
     }
 
     public function headings(): array
@@ -66,12 +77,12 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
     {
         return [
             'A' => 6,
-            'B' => 28,
+            'B' => 26,
             'C' => 18,
             'D' => 20,
             'E' => 26,
             'F' => 28,
-            'G' => 42,
+            'G' => 40,
             'H' => 14,
             'I' => 16,
         ];
@@ -80,8 +91,8 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
     public function styles(Worksheet $sheet): array
     {
         return [
-            1 => [
-                'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF'], 'size' => 11],
+            self::HEADER_ROW => [
+                'font' => ['name' => 'Calibri', 'bold' => true, 'color' => ['rgb' => 'FFFFFF'], 'size' => 11],
                 'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '005C3B']],
                 'alignment' => [
                     'horizontal' => Alignment::HORIZONTAL_CENTER,
@@ -98,20 +109,60 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
                 $count = $this->leads->count();
-                $lastRow = $count > 0 ? $count + 1 : 1;
+                $lastRow = $count > 0 ? self::HEADER_ROW + $count : self::HEADER_ROW;
                 $totalRow = $lastRow + 1;
 
                 $sheet->setTitle('Data Leads');
-                $sheet->freezePane('A2');
-                $sheet->setAutoFilter('A1:I1');
+                $sheet->freezePane('A' . self::FIRST_DATA_ROW);
+                $sheet->setAutoFilter('A' . self::HEADER_ROW . ':I' . self::HEADER_ROW);
 
-                $sheet->getRowDimension(1)->setRowHeight(28);
+                $sheet->mergeCells('A' . self::TITLE_ROW . ':I' . self::TITLE_ROW);
+                $sheet->setCellValue('A' . self::TITLE_ROW, 'Data Leads');
+                $sheet->getStyle('A' . self::TITLE_ROW . ':I' . self::TITLE_ROW)
+                    ->getFont()
+                    ->setName('Calibri')
+                    ->setBold(true)
+                    ->setSize(15)
+                    ->getColor()->setRGB('005C3B');
+                $sheet->getStyle('A' . self::TITLE_ROW . ':I' . self::TITLE_ROW)
+                    ->getAlignment()
+                    ->setHorizontal(Alignment::HORIZONTAL_LEFT)
+                    ->setVertical(Alignment::VERTICAL_CENTER);
+                $sheet->getRowDimension(self::TITLE_ROW)->setRowHeight(26);
 
-                $sheet->getStyle('A1:I1')->getFont()
+                $sheet->mergeCells('A' . self::SUBTITLE_ROW . ':I' . self::SUBTITLE_ROW);
+                $sheet->setCellValue(
+                    'A' . self::SUBTITLE_ROW,
+                    'Zafar Group Travel Umroh & Haji · Diekspor pada: ' . now()->format('d/m/Y H:i')
+                );
+                $sheet->getStyle('A' . self::SUBTITLE_ROW . ':I' . self::SUBTITLE_ROW)
+                    ->getFont()
+                    ->setName('Calibri')
+                    ->setItalic(true)
+                    ->setSize(9)
+                    ->getColor()->setRGB('6B7280');
+                $sheet->getStyle('A' . self::SUBTITLE_ROW . ':I' . self::SUBTITLE_ROW)
+                    ->getAlignment()
+                    ->setHorizontal(Alignment::HORIZONTAL_LEFT)
+                    ->setVertical(Alignment::VERTICAL_CENTER);
+                $sheet->getRowDimension(self::SUBTITLE_ROW)->setRowHeight(18);
+
+                $sheet->getRowDimension(self::HEADER_ROW)->setRowHeight(30);
+                $sheet->getStyle('A' . self::HEADER_ROW . ':I' . self::HEADER_ROW)
+                    ->getFont()
                     ->setName('Calibri')
                     ->setBold(true)
                     ->setSize(11)
                     ->getColor()->setRGB('FFFFFF');
+                $sheet->getStyle('A' . self::HEADER_ROW . ':I' . self::HEADER_ROW)
+                    ->getFill()
+                    ->setFillType(Fill::FILL_SOLID)
+                    ->getStartColor()->setRGB('005C3B');
+                $sheet->getStyle('A' . self::HEADER_ROW . ':I' . self::HEADER_ROW)
+                    ->getAlignment()
+                    ->setHorizontal(Alignment::HORIZONTAL_CENTER)
+                    ->setVertical(Alignment::VERTICAL_CENTER)
+                    ->setWrapText(true);
 
                 $borderStyle = [
                     'borders' => [
@@ -121,46 +172,71 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
                         ],
                     ],
                 ];
-                $sheet->getStyle('A1:I' . $lastRow)->applyFromArray($borderStyle);
+                $sheet->getStyle('A' . self::HEADER_ROW . ':I' . $lastRow)->applyFromArray($borderStyle);
+                $sheet->getStyle('A' . self::HEADER_ROW . ':I' . self::HEADER_ROW)
+                    ->getBorders()
+                    ->getBottom()
+                    ->setBorderStyle(Border::BORDER_MEDIUM)
+                    ->getColor()->setRGB('00452C');
 
                 if ($count > 0) {
-                    $sheet->getStyle('A2:I' . $lastRow)
+                    $sheet->getStyle('A' . self::FIRST_DATA_ROW . ':I' . $lastRow)
                         ->getFont()
                         ->setName('Calibri')
                         ->setSize(10);
-                    $sheet->getStyle('A2:I' . $lastRow)
+                    $sheet->getStyle('A' . self::FIRST_DATA_ROW . ':I' . $lastRow)
                         ->getAlignment()
                         ->setVertical(Alignment::VERTICAL_CENTER)
                         ->setWrapText(true);
 
-                    $sheet->getStyle('A2:A' . $lastRow)->getAlignment()
-                        ->setHorizontal(Alignment::HORIZONTAL_CENTER);
-                    $sheet->getStyle('H2:H' . $lastRow)->getAlignment()
-                        ->setHorizontal(Alignment::HORIZONTAL_CENTER);
-                    $sheet->getStyle('I2:I' . $lastRow)->getAlignment()
-                        ->setHorizontal(Alignment::HORIZONTAL_CENTER);
-
-                    for ($r = 2; $r <= $lastRow; $r++) {
-                        if ($r % 2 === 0) {
-                            $sheet->getStyle('A' . $r . ':I' . $r)
-                                ->getFill()
-                                ->setFillType(Fill::FILL_SOLID)
-                                ->getStartColor()
-                                ->setRGB('F8FAFC');
-                        }
+                    foreach (['A', 'H', 'I'] as $column) {
+                        $sheet->getStyle($column . self::FIRST_DATA_ROW . ':' . $column . $lastRow)
+                            ->getAlignment()
+                            ->setHorizontal(Alignment::HORIZONTAL_CENTER);
                     }
 
+                    $statusFills = [
+                        'baru' => ['FEF3C7', '92400E'],
+                        'dihubungi' => ['DBEAFE', '1E40AF'],
+                        'pelanggan' => ['D1FAE5', '065F46'],
+                        'konversi' => ['D1FAE5', '065F46'],
+                        'batal' => ['FEE2E2', '991B1B'],
+                    ];
                     $widths = $this->columnWidths();
-                    $rowIndex = 2;
+                    $rowIndex = self::FIRST_DATA_ROW;
+                    $dataIndex = 1;
+
                     foreach ($this->leads as $lead) {
+                        if ($dataIndex % 2 === 0) {
+                            $sheet->getStyle('A' . $rowIndex . ':I' . $rowIndex)
+                                ->getFill()
+                                ->setFillType(Fill::FILL_SOLID)
+                                ->getStartColor()->setRGB('F8FAFC');
+                        }
+
                         $lines = 1;
                         foreach (['B' => $lead->nama, 'D' => $lead->sumber, 'E' => $lead->layanan, 'F' => $lead->item, 'G' => $lead->alamat] as $column => $value) {
                             $perLine = max(8, $widths[$column] - 2);
                             $length = mb_strlen((string) ($value ?: '-'));
                             $lines = max($lines, (int) ceil($length / $perLine));
                         }
-                        $sheet->getRowDimension($rowIndex)->setRowHeight(max(18, $lines * 13 + 6));
+                        $sheet->getRowDimension($rowIndex)->setRowHeight(max(20, $lines * 13 + 6));
+
+                        $status = (string) $lead->status;
+                        if (isset($statusFills[$status])) {
+                            [$fill, $textColor] = $statusFills[$status];
+                            $sheet->getStyle('H' . $rowIndex)
+                                ->getFill()
+                                ->setFillType(Fill::FILL_SOLID)
+                                ->getStartColor()->setRGB($fill);
+                            $sheet->getStyle('H' . $rowIndex)
+                                ->getFont()
+                                ->setBold(true)
+                                ->getColor()->setRGB($textColor);
+                        }
+
                         $rowIndex++;
+                        $dataIndex++;
                     }
                 }
 
@@ -183,9 +259,8 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
                     $sheet->getStyle('A' . $totalRow . ':I' . $totalRow)
                         ->getFill()
                         ->setFillType(Fill::FILL_SOLID)
-                        ->getStartColor()
-                        ->setRGB('F8FAFC');
-                    $sheet->getRowDimension($totalRow)->setRowHeight(22);
+                        ->getStartColor()->setRGB('F0FDF4');
+                    $sheet->getRowDimension($totalRow)->setRowHeight(24);
                 }
 
                 $pageSetup = $sheet->getPageSetup();
@@ -194,8 +269,17 @@ class LeadsExport implements FromCollection, WithHeadings, WithMapping, WithStyl
                 $pageSetup->setFitToWidth(1);
                 $pageSetup->setFitToHeight(0);
                 $pageSetup->setHorizontalCentered(true);
-                $pageSetup->setRowsToRepeatAtTopByStartAndEnd(1, 1);
+                $pageSetup->setRowsToRepeatAtTopByStartAndEnd(self::TITLE_ROW, self::HEADER_ROW);
                 $pageSetup->setPrintArea('A1:I' . ($count > 0 ? $totalRow : $lastRow));
+
+                $sheet->getPageMargins()
+                    ->setTop(0.5)
+                    ->setBottom(0.55)
+                    ->setLeft(0.35)
+                    ->setRight(0.35)
+                    ->setHeader(0.2)
+                    ->setFooter(0.25);
+                $sheet->getHeaderFooter()->setOddFooter('&R&"Calibri"&8Halaman &P dari &N');
             },
         ];
     }
