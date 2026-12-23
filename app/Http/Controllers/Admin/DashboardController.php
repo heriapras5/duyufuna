@@ -33,9 +33,10 @@ class DashboardController extends Controller
     {
         $totalServicesActive = Service::where('status', true)->count();
 
-        [$filter, $from, $to, $periodLabel] = $this->resolvePeriod($request);
+        [$filter, $from, $to, $periodLabel, $hasCustomRange, $periodSummaryLabel] = $this->resolvePeriod($request);
         $periodLabelLower = mb_strtolower($periodLabel);
         $isSingleDay = $from->isSameDay($to);
+        $chartPeriod = $this->resolveChartPeriod($filter, $from, $to, $hasCustomRange);
 
         $totalLeads = Customer::count();
         $totalVisitors = $this->countVisitors();
@@ -60,6 +61,7 @@ class DashboardController extends Controller
         [$leadChartCategories, $leadChartData, $trendStep] = $this->seriesBuckets(
             $from,
             $to,
+            $chartPeriod,
             fn () => Customer::whereBetween('created_at', [$from, $to])
                 ->selectRaw("DATE(created_at) as d, COUNT(*) as total")
                 ->groupBy('d')
@@ -68,6 +70,7 @@ class DashboardController extends Controller
         [, $trafficChartData] = $this->seriesBuckets(
             $from,
             $to,
+            $chartPeriod,
             fn () => Traffic::where('is_lead', true)->whereBetween('created_at', [$from, $to])
                 ->selectRaw("DATE(created_at) as d, COUNT(*) as total")
                 ->groupBy('d')
@@ -76,6 +79,7 @@ class DashboardController extends Controller
         [, $visitorChartData] = $this->seriesBuckets(
             $from,
             $to,
+            $chartPeriod,
             fn () => \Illuminate\Support\Facades\DB::table('traffics')
                 ->whereBetween('created_at', [$from, $to])
                 ->whereNotNull('ip')
@@ -115,16 +119,14 @@ class DashboardController extends Controller
             })
             ->all();
 
-        $hasCustomRange = $request->filled('date_from') && $request->filled('date_to');
-
         return compact(
-            'filter', 'from', 'to', 'periodLabel', 'periodLabelLower', 'isSingleDay',
+            'filter', 'from', 'to', 'periodLabel', 'periodLabelLower', 'periodSummaryLabel', 'isSingleDay',
             'totalServicesActive',
             'totalLeads', 'totalTraffic', 'totalVisitors',
             'periodLeads', 'periodTraffic', 'periodVisitors',
             'visitorChange', 'trafficChange', 'leadChange',
             'leadChartCategories', 'leadChartData',
-            'trafficChartData', 'visitorChartData', 'trendStep',
+            'trafficChartData', 'visitorChartData', 'trendStep', 'chartPeriod',
             'visitsBySumber', 'visitsBySumberLabels',
             'recentLeads',
             'hasCustomRange'
@@ -153,73 +155,113 @@ class DashboardController extends Controller
         $filter = $request->input('filter');
 
         if (!in_array($filter, ['harian', 'mingguan', 'bulanan', 'tahunan'], true)) {
-            $filter = $this->autoFilter();
+            $filter = 'harian';
         }
 
         $today = Carbon::today();
+        $hasCustomRange = $request->filled('date_from') && $request->filled('date_to');
 
-        if ($request->filled('date_from') && $request->filled('date_to')) {
+        if ($hasCustomRange) {
             try {
                 $from = Carbon::parse($request->date_from)->startOfDay();
-                $to = Carbon::parse($request->date_to)->endOfDay();
+                $to = Carbon::parse($request->date_to)->startOfDay();
             } catch (\Throwable $e) {
-                $from = $today->copy();
-                $to = $today->copy()->endOfDay();
+                $hasCustomRange = false;
             }
 
-            if ($from->gt($to)) {
-                [$from, $to] = [$to, $from];
-            }
+            if ($hasCustomRange) {
+                if ($from->gt($to)) {
+                    [$from, $to] = [$to, $from];
+                }
 
-            $todayEnd = $today->copy()->endOfDay();
-            if ($to->gt($todayEnd)) {
-                $to = $todayEnd->copy();
-            }
-            if ($from->gt($to)) {
-                $from = $to->copy();
-            }
+                $to = $to->copy()->endOfDay();
+                $periodLabel = 'Rentang Kustom';
 
-            return [$filter, $from, $to, 'Periode Ini'];
+                return [
+                    $filter,
+                    $from,
+                    $to,
+                    $periodLabel,
+                    true,
+                    $this->formatPeriodSummaryLabel($from, $to, 'custom', true),
+                ];
+            }
         }
 
-        return match ($filter) {
-            'harian' => [$filter, $today->copy(), $today->copy()->endOfDay(), 'Hari Ini'],
-            'bulanan' => [$filter, $today->copy()->startOfMonth(), $today->copy()->endOfDay(), 'Bulan Ini'],
-            'tahunan' => [$filter, $today->copy()->startOfYear(), $today->copy()->endOfDay(), 'Tahun Ini'],
-            default => [$filter, $today->copy()->startOfWeek(Carbon::MONDAY), $today->copy()->endOfDay(), 'Minggu Ini'],
+        [$from, $to] = match ($filter) {
+            'harian' => [$today->copy()->startOfDay(), $today->copy()->endOfDay()],
+            'bulanan' => [$today->copy()->startOfMonth(), $today->copy()->endOfMonth()],
+            'tahunan' => [$today->copy()->startOfYear(), $today->copy()->endOfYear()],
+            default => [
+                $today->copy()->startOfWeek(Carbon::MONDAY),
+                $today->copy()->endOfWeek(Carbon::SUNDAY),
+            ],
+        };
+
+        $periodLabel = match ($filter) {
+            'harian' => 'Harian',
+            'mingguan' => 'Mingguan',
+            'bulanan' => 'Bulanan',
+            'tahunan' => 'Tahunan',
+        };
+
+        return [
+            $filter,
+            $from,
+            $to,
+            $periodLabel,
+            false,
+            $this->formatPeriodSummaryLabel($from, $to, $filter, false),
+        ];
+    }
+
+    protected function formatPeriodSummaryLabel(Carbon $from, Carbon $to, string $period, bool $hasCustomRange): string
+    {
+        if ($hasCustomRange) {
+            if ($from->isSameDay($to)) {
+                return '(' . $from->locale('id')->isoFormat('D MMM YYYY') . ')';
+            }
+
+            return '(' . $from->locale('id')->isoFormat('D MMM YYYY') . ' s.d. '
+                . $to->locale('id')->isoFormat('D MMM YYYY') . ')';
+        }
+
+        return match ($period) {
+            'harian' => 'Harian (' . $from->locale('id')->isoFormat('D MMM YYYY') . ')',
+            'mingguan' => 'Mingguan ('
+                . $from->locale('id')->isoFormat($from->month === $to->month ? 'D' : 'D MMM')
+                . ' s.d. ' . $to->locale('id')->isoFormat('D MMM YYYY') . ')',
+            'bulanan' => 'Bulanan (' . $from->locale('id')->isoFormat('MMMM YYYY') . ')',
+            'tahunan' => 'Tahunan (' . $from->year . ')',
+            default => '(' . $from->locale('id')->isoFormat('D MMM YYYY') . ' s.d. '
+                . $to->locale('id')->isoFormat('D MMM YYYY') . ')',
         };
     }
 
-    protected function autoFilter(): string
+    protected function resolveChartPeriod(string $filter, Carbon $from, Carbon $to, bool $hasCustomRange): string
     {
-        $latest = Customer::latest('created_at')->value('created_at')
-            ?? Traffic::latest('created_at')->value('created_at');
-
-        if (!$latest) {
-            return 'mingguan';
+        if (!$hasCustomRange) {
+            return match ($filter) {
+                'harian' => 'day',
+                'mingguan' => 'week',
+                'bulanan' => 'month',
+                'tahunan' => 'year',
+                default => 'day',
+            };
         }
 
-        $date = Carbon::parse($latest);
-        $today = Carbon::today();
+        $days = (int) $from->copy()->startOfDay()->diffInDays($to->copy()->startOfDay()) + 1;
 
-        if ($date->isSameDay($today)) {
-            return 'harian';
-        }
-
-        if ($date->gte($today->copy()->startOfWeek(Carbon::MONDAY))) {
-            return 'mingguan';
-        }
-
-        if ($date->gte($today->copy()->startOfMonth())) {
-            return 'bulanan';
-        }
-
-        return 'tahunan';
+        return match (true) {
+            $days <= 31 => 'day',
+            $days <= 90 => 'week',
+            default => 'month',
+        };
     }
 
     protected function previousWindow(Carbon $from, Carbon $to): array
     {
-        $days = $from->startOfDay()->diffInDays($to->startOfDay()) + 1;
+        $days = (int) $from->copy()->startOfDay()->diffInDays($to->copy()->startOfDay()) + 1;
 
         $prevTo = $from->copy()->startOfDay()->subDay()->endOfDay();
         $prevFrom = $prevTo->copy()->subDays($days - 1)->startOfDay();
@@ -234,74 +276,74 @@ class DashboardController extends Controller
             : ($current > 0 ? 100 : 0);
     }
 
-    protected function seriesBuckets(Carbon $from, Carbon $to, callable $dailyCounts): array
+    protected function seriesBuckets(Carbon $from, Carbon $to, string $step, callable $dailyCounts): array
     {
         $start = $from->copy()->startOfDay();
         $end = $to->copy()->startOfDay();
 
-        $days = $start->diffInDays($end) + 1;
-        $step = $days <= 31 ? 'day' : ($days <= 400 ? 'month' : 'year');
-
-        $categories = [];
-        $keys = [];
-
+        $buckets = [];
         $cursor = $start->copy();
 
-        for ($i = 0; $i < 500; $i++) {
-            if ($cursor->gt($end)) {
-                break;
-            }
+        while ($cursor->lte($end)) {
+            $bucketStart = match ($step) {
+                'day' => $cursor->copy(),
+                'week' => $cursor->copy()->startOfWeek(Carbon::MONDAY),
+                'month' => $cursor->copy()->startOfMonth(),
+                default => $cursor->copy()->startOfYear(),
+            };
 
             $bucketEnd = match ($step) {
                 'day' => $cursor->copy()->endOfDay(),
+                'week' => $cursor->copy()->endOfWeek(Carbon::SUNDAY),
                 'month' => $cursor->copy()->endOfMonth(),
                 default => $cursor->copy()->endOfYear(),
             };
 
-            if ($bucketEnd->gt($end)) {
-                $bucketEnd = $end->copy()->endOfDay();
+            $key = $this->bucketKey($bucketStart, $step);
+
+            if (!isset($buckets[$key])) {
+                $buckets[$key] = $this->bucketLabel($bucketStart, $bucketEnd, $step);
             }
 
-            $categories[] = $this->bucketLabel($cursor, $step);
-            $keys[] = $this->bucketKey($cursor, $step);
-
-            $cursor = $bucketEnd->copy()->addSecond()->startOfDay();
+            $cursor->addDay();
         }
 
-        $daily = $dailyCounts();
+        $totals = array_fill_keys(array_keys($buckets), 0);
 
-        $data = array_map(function ($key) use ($daily, $step) {
-            $total = 0;
-            foreach ($daily as $d => $count) {
-                if ($step === 'day') {
-                    if ($d === $key) {
-                        $total += (int) $count;
-                    }
-                } elseif (str_starts_with($d, $key)) {
-                    $total += (int) $count;
-                }
+        foreach ($dailyCounts() as $date => $count) {
+            $key = $this->bucketKeyForDate(Carbon::parse($date), $step);
+
+            if (array_key_exists($key, $totals)) {
+                $totals[$key] += (int) $count;
             }
-            return $total;
-        }, $keys);
+        }
 
-        return [$categories, $data, $step];
+        return [array_values($buckets), array_values($totals), $step];
+    }
+
+    protected function bucketKeyForDate(Carbon $date, string $step): string
+    {
+        return match ($step) {
+            'day' => $date->format('Y-m-d'),
+            'week' => $date->copy()->startOfWeek(Carbon::MONDAY)->format('Y-m-d'),
+            'month' => $date->format('Y-m'),
+            default => $date->format('Y'),
+        };
     }
 
     protected function bucketKey(Carbon $date, string $step): string
     {
-        return match ($step) {
-            'day' => $date->format('Y-m-d'),
-            'month' => $date->format('Y-m'),
-            default => (string) $date->year,
-        };
+        return $this->bucketKeyForDate($date, $step);
     }
 
-    protected function bucketLabel(Carbon $date, string $step): string
+    protected function bucketLabel(Carbon $start, Carbon $end, string $step): string
     {
         return match ($step) {
-            'day' => $date->locale('id')->isoFormat('D MMM'),
-            'year' => (string) $date->year,
-            default => $date->locale('id')->isoFormat('MMM Y'),
+            'day' => $start->locale('id')->isoFormat('D MMM'),
+            'week' => $start->locale('id')->isoFormat('D MMM') . ' - '
+                . $end->locale('id')->isoFormat('D MMM'),
+            'month' => $start->locale('id')->isoFormat('MMM Y'),
+            default => (string) $start->year,
         };
     }
 }

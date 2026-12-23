@@ -47,9 +47,9 @@
         <span class="hidden lg:inline-block h-5 w-px align-middle bg-gray-300" aria-hidden="true"></span>
         <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-[11px] text-gray-500 font-medium whitespace-nowrap">Dari</span>
-            <input type="date" id="filterFrom" value="{{ $from->format('Y-m-d') }}" max="{{ now()->format('Y-m-d') }}" class="px-2 sm:px-3 py-1.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#E09213]/20 focus:border-[#E09213] text-gray-900 outline-none w-32 lg:w-auto flex-shrink-0">
+            <input type="date" id="filterFrom" value="{{ $from->format('Y-m-d') }}" class="px-2 sm:px-3 py-1.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#E09213]/20 focus:border-[#E09213] text-gray-900 outline-none w-32 lg:w-auto flex-shrink-0">
             <span class="text-[11px] text-gray-500 font-medium whitespace-nowrap">Sampai</span>
-            <input type="date" id="filterTo" value="{{ $to->format('Y-m-d') }}" max="{{ now()->format('Y-m-d') }}" class="px-2 sm:px-3 py-1.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#E09213]/20 focus:border-[#E09213] text-gray-900 outline-none w-32 lg:w-auto flex-shrink-0">
+            <input type="date" id="filterTo" value="{{ $to->format('Y-m-d') }}" class="px-2 sm:px-3 py-1.5 text-xs sm:text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#E09213]/20 focus:border-[#E09213] text-gray-900 outline-none w-32 lg:w-auto flex-shrink-0">
             <button type="button" id="applyFilterBtn" class="btn btn-blue flex-shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                 <span>Filter</span>
@@ -68,7 +68,7 @@
                 <span class="text-xs sm:text-sm font-semibold" id="infoFromDate">{{ $from->format('d M Y') }}</span>
                 <span id="infoDateSeparator" class="mx-1.5 h-px w-1.5 align-middle bg-gray-400" style="display: {{ $isSingleDay ? 'none' : 'inline-block' }}" aria-hidden="true"></span>
                 <span class="text-xs sm:text-sm font-semibold {{ $isSingleDay ? 'hidden' : '' }}" id="infoToDate">{{ $to->format('d M Y') }}</span>
-                <div class="text-[10px] sm:text-[11px] text-gray-500 mt-0.5" id="infoPeriodLabel">{{ $hasCustomRange ? 'Periode Ini' : $periodLabel }}</div>
+                <div class="text-[10px] sm:text-[11px] text-gray-500 mt-0.5" id="infoPeriodLabel">{{ $periodLabel }}</div>
             </div>
             <span class="hidden lg:inline text-[10px] text-gray-500 italic ml-1 max-w-[200px] leading-tight">Gunakan filter di atas untuk mengubah rentang waktu tampilan data</span>
         </div>
@@ -79,7 +79,7 @@
         <div class="flex items-center gap-2">
             <span class="h-5 w-1.5 rounded-full bg-[#EAB308]"></span>
             <h2 class="text-sm font-bold text-gray-800 uppercase tracking-wide">Ringkasan Data</h2>
-            <span class="text-[10px] sm:text-[11px] text-gray-500 italic hidden sm:inline" id="summarySub">{{ $periodLabel }}</span>
+            <span class="text-[10px] sm:text-[11px] text-gray-500 italic hidden sm:inline" id="summarySub">{{ $periodSummaryLabel }}</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
@@ -407,7 +407,7 @@
 
     function updateDom(d) {
         currentData = d;
-        setText('summarySub', d.periodLabel);
+        setText('summarySub', d.periodSummaryLabel || d.periodLabel);
 
         setText('infoFromDate', d.fromDate || '');
         setText('infoToDate', d.toDate || '');
@@ -418,7 +418,7 @@
         if (toDateEl) {
             toDateEl.classList.toggle('hidden', singleDay);
         }
-        setText('infoPeriodLabel', d.hasCustomRange ? 'Periode Ini' : d.periodLabel);
+        setText('infoPeriodLabel', d.periodLabel);
 
         setText('cardTrafficLabel', 'Traffic ' + d.periodLabel);
         setText('cardTrafficHint', 'Pengunjung yang mengisi form konsultasi (1 baris per pengisian) · ' + d.periodLabelLower);
@@ -631,6 +631,7 @@
             hasCustomRange: @json($hasCustomRange),
             periodLabel: @json($periodLabel),
             periodLabelLower: @json($periodLabelLower),
+            periodSummaryLabel: @json($periodSummaryLabel),
             periodVisitors: @json($periodVisitors),
             periodTraffic: @json($periodTraffic),
             periodLeads: @json($periodLeads),
